@@ -1,0 +1,264 @@
+<section class="chapter" id="ch4" data-chapter="4">
+  <header class="chapter-head">
+    <div class="chapter-kicker">第 4 章 · 数据的输入输出</div>
+    <h2>数据的输入输出</h2>
+    <p class="chapter-lead">本章解决「数据怎么进来、结果怎么出去」：用 read.table / read.csv 把磁盘上的表格读成数据框，用 write.table / write.csv 把数据框写成文件，用 sink() + cat() 把运行日志写进文本。本章在试卷中约 9–15 分：选择题常考 read.table 的参数组合、read.csv 的等价写法、write.csv 的默认行为（每题 3 分）；填空题常考 sink 的 append、write.csv 的 row.names（每题 3 分）；程序设计 20 分也常以「批量读入 CSV → 计算 → 写出并记日志」的形式出现。</p>
+    <div class="chapter-meta">
+      <span class="meta-pill">预计 80 分钟</span>
+      <span class="meta-pill">考点：read.table / read.csv、write.table / write.csv、sink + cat</span>
+    </div>
+  </header>
+
+  <div class="kb-section" id="ch4-1" data-sec="ch4-1">
+    <h3>4.1 先找对文件：工作目录与三类输入输出</h3>
+    <p>人话版：R 读文件时先看「当前工作目录」里有没有这个文件，不在就写全路径。工作目录用 <code>getwd()</code> 查看、<code>setwd()</code> 设置，路径里的斜杠写 <code>/</code> 或双反斜杠 <code>\\</code>。</p>
+    <pre class="code"><code>getwd()                          # 查看当前工作目录
+setwd("D:/rcode")                # 设置工作目录
+read.csv("score.csv")            # 文件就在 D:/rcode 里，只写文件名
+read.csv("D:/rcode/score.csv")   # 也可以写全路径</code></pre>
+    <div class="out">输出：getwd() 打印当前目录字符串（如 [1] "D:/Rwork"）；setwd() 本身不打印；两条 read.csv 读到同一个数据框</div>
+    <p>三类常用输入，按数据形状选：</p>
+    <ul>
+      <li><code>scan()</code>：读「一个向量」，可从键盘或文本文件读，如 <code>scan("x.txt")</code>。</li>
+      <li><code>read.table()</code> / <code>read.csv()</code>：读「二维表」，返回数据框，是本章重点。</li>
+      <li><code>readLines()</code>：把文本文件按行读成字符向量（非结构化文本用）。</li>
+    </ul>
+    <p>输出端：<code>write.table()</code> / <code>write.csv()</code> 写数据框；<code>sink() + cat()</code> 写日志；<code>write()</code> 写单个向量。</p>
+    <div class="tip"><b>技巧</b> 拿到一个数据文件先问三件事：第 1 行是不是列名？字段之间用什么分隔？缺失值写成什么？答案正好对应 header、sep、na.strings 三个参数。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-2" data-sec="ch4-2">
+    <h3>4.2 read.table：默认 header = FALSE 是第一个坑</h3>
+    <p>基本形式：<code>read.table(file, header = FALSE, sep = "", ...)</code>，返回一个<b>数据框</b>。三个默认值要背下来：<code>header = FALSE</code>（第 1 行不当列名）、<code>sep = ""</code>（空白，空格或制表符都算）、<code>na.strings = "NA"</code>。</p>
+    <p>假设 <code>data1.txt</code> 的内容是（空格分隔、第一行是列名）：</p>
+    <pre class="code"><code>Age Weight Height Gender
+18 65 150 F
+21 68 160 M
+45 65 180 M
+54 69 205 M</code></pre>
+    <pre class="code"><code>x &lt;- read.table("data1.txt", header = TRUE)   # 首行作列名
+names(x)
+x$Age</code></pre>
+    <div class="out">输出：[1] "Age" "Weight" "Height" "Gender"；[1] 18 21 45 54</div>
+    <p>如果漏写 <code>header = TRUE</code>，首行会被当成第一条数据，列名自动变成 V1、V2……：</p>
+    <pre class="code"><code>y &lt;- read.table("data1.txt")   # 默认 header = FALSE
+names(y)</code></pre>
+    <div class="out">输出：[1] "V1" "V2" "V3" "V4"</div>
+    <p><b>怎么考：</b>选择题给一段文件说明，让你选 read.table 的参数组合——「逗号分隔、第一行是列名」就选 <code>read.table("d.csv", sep = ",", header = TRUE)</code>（A 卷原题）。</p>
+    <div class="warn"><b>易错点</b> read.table 的 header 默认是 <b>FALSE</b>，read.csv 的 header 默认是 <b>TRUE</b>，两个函数的默认值相反，选择题最爱在这里挖坑。</div>
+    <div class="tip"><b>记忆口诀</b> 「read.table：header 先否定（FALSE）、sep 是空白、na.strings 带 s」。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-3" data-sec="ch4-3">
+    <h3>4.3 read.table 五个常用参数：sep / col.names / row.names / skip / na.strings</h3>
+    <p>用 <code>score.csv</code> 举例（逗号分隔，首行是列名）：</p>
+    <pre class="code"><code>id,name,score
+1,张三,85
+2,李四,92
+3,王五,78</code></pre>
+    <table class="kb-table"><thead><tr><th>参数</th><th>作用</th><th>典型写法</th></tr></thead><tbody>
+      <tr><td><code>sep</code></td><td>字段分隔符，逗号文件用 ","，分号文件用 ";"，默认空白</td><td><code>read.table("score.csv", header = TRUE, sep = ",")</code></td></tr>
+      <tr><td><code>col.names</code></td><td>自己指定列名（文件没有列名或想改名时用）</td><td><code>col.names = c("id", "name", "score")</code></td></tr>
+      <tr><td><code>row.names</code></td><td><code>row.names = 1</code> 把第 1 列当行名，它不再算数据列</td><td><code>read.table(..., row.names = 1)</code></td></tr>
+      <tr><td><code>skip</code></td><td>跳过文件开头 k 行（如说明文字）再读</td><td><code>skip = 2</code></td></tr>
+      <tr><td><code>na.strings</code></td><td>哪些字符串算缺失值（<b>复数 s</b>）</td><td><code>na.strings = c("NA", "-")</code></td></tr>
+    </tbody></table>
+    <pre class="code"><code>d &lt;- read.table("score.csv", header = TRUE, sep = ",")
+d$score
+d2 &lt;- read.table("score.csv", header = TRUE, sep = ",", row.names = 1)
+rownames(d2)
+d3 &lt;- read.table("score.csv", skip = 1, sep = ",",
+                 col.names = c("id", "name", "score"))
+names(d3)</code></pre>
+    <div class="out">输出：[1] 85 92 78；[1] "1" "2" "3"；[1] "id" "name" "score"</div>
+    <p><code>skip</code> 用来跳过文件开头的说明行。例如 <code>score2.csv</code> 前两行是说明文字、第 3 行才是列名，则写 <code>read.table("score2.csv", header = TRUE, sep = ",", skip = 2)</code>。缺失值与类型控制：</p>
+    <pre class="code"><code># score_na.csv 中有一行的 score 写成 "-"
+d &lt;- read.csv("score_na.csv", na.strings = c("NA", "-"))
+sum(is.na(d$score))
+# 学号要保留前导 0，必须声明为字符型
+d &lt;- read.csv("students.csv", colClasses = c(学号 = "character"))
+d$学号</code></pre>
+    <div class="out">输出：[1] 1；[1] "001" "002"（不声明 colClasses 会变成数字 1、2）</div>
+    <p><b>怎么考：</b>填空题问某个参数怎么写（如「第 1 行是列名用 header」）；编程题给 CSV 让写读入语句，参数漏掉会直接扣分。</p>
+    <div class="warn"><b>易错点</b> 读入用 <code>na.strings</code>（复数），写出用 <code>na</code>（单数）；写成 <code>na.string = "-"</code> 会报 <code>unused argument</code>。</div>
+    <div class="warn"><b>易错点</b> 用了 <code>row.names = 1</code> 之后第 1 列已经变成行名，<code>d2$id</code> 会返回 NULL，要用 <code>rownames(d2)</code> 取。</div>
+    <div class="tip"><b>记忆口诀</b> 「读入 na.strings 带 s（多），写出 na 不带 s（少）」。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-4" data-sec="ch4-4">
+    <h3>4.4 read.csv 与 read.table 的等价关系、中文编码</h3>
+    <p>人话版：<code>read.csv()</code> 就是「已经帮你把参数调好」的 read.table——默认 <code>header = TRUE</code>、<code>sep = ","</code>、<code>dec = "."</code>，所以读普通逗号 CSV 直接用它最省事。</p>
+    <p>等价写法（必背，C 卷选择题原题）：</p>
+    <pre class="code"><code>read.csv("d.csv")
+# 完全等价于：
+read.table("d.csv", header = TRUE, sep = ",")</code></pre>
+    <div class="out">输出：两条语句读出来的都是同一个数据框（列名相同、取值相同、类型相同）</div>
+    <p>验证两条语句读到的东西一样：</p>
+    <pre class="code"><code>d1 &lt;- read.csv("score.csv")
+d2 &lt;- read.table("score.csv", header = TRUE, sep = ",")
+names(d1); d1$score
+names(d2); d2$score</code></pre>
+    <div class="out">输出：d1 与 d2 的列名都是 [1] "id" "name" "score"，d1$score 与 d2$score 都是 [1] 85 92 78</div>
+    <p>文件里有中文、读出来乱码时，加 <code>fileEncoding</code>：</p>
+    <pre class="code"><code>d &lt;- read.csv("score_gbk.csv", fileEncoding = "GBK")     # Windows 常见编码
+d &lt;- read.csv("score_utf8.csv", fileEncoding = "UTF-8")   # UTF-8 文件</code></pre>
+    <div class="out">输出：列名正常显示为 "id" "姓名" "成绩"（不加 fileEncoding 可能是乱码）</div>
+    <p>另外两个常用控制：<code>stringsAsFactors</code>（R 4.0 起默认 FALSE，字符列不再自动转因子）、<code>colClasses</code>（指定每列类型，如把学号固定成字符型）。</p>
+    <p><b>怎么考：</b>选择题给文件特征问「用哪条语句能正确读入」，或给 read.csv 问等价写法；填空题可能问编码参数名 fileEncoding。</p>
+    <div class="warn"><b>易错点</b> read.csv 默认 <code>header = TRUE</code>，但 read.table 默认 FALSE；考试问「read.csv 等价于哪条 read.table」，漏掉 header = TRUE 或 sep = "," 的选项都是错的。</div>
+    <div class="tip"><b>记忆口诀</b> 「read.csv = read.table + header=TRUE + sep=','」；再记 read.csv 的小数点默认是 "."。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-5" data-sec="ch4-5">
+    <h3>4.5 write.table：写出数据框的总开关</h3>
+    <p>基本形式：<code>write.table(x, file, quote = TRUE, sep = " ", na = "NA", append = FALSE, row.names = TRUE, col.names = TRUE)</code>。默认行为：写行号、写表头、空格分隔、字符加双引号、覆盖同名文件。</p>
+    <pre class="code"><code>d &lt;- data.frame(id = 1:2, name = c("张三", "李四"), score = c(85, 92))
+write.table(d, "out.txt", row.names = FALSE)</code></pre>
+    <div class="out">out.txt 内容：<br>"id" "name" "score"<br>1 "张三" 85<br>2 "李四" 92</div>
+    <p>组合参数就能写出干净的 CSV（这也是编程题里不用 write.csv 时的写法）：</p>
+    <pre class="code"><code>write.table(d, "out2.csv", sep = ",", row.names = FALSE, quote = FALSE)</code></pre>
+    <div class="out">out2.csv 内容：<br>id,name,score<br>1,张三,85<br>2,李四,92</div>
+    <p>追加写入：第一次覆盖并写表头，第二次设 <code>append = TRUE</code> 且 <code>col.names = FALSE</code>（否则每追加一次就多一行表头）：</p>
+    <pre class="code"><code>write.table(d, "out2.csv", sep = ",", row.names = FALSE, quote = FALSE)
+write.table(d, "out2.csv", sep = ",", row.names = FALSE, quote = FALSE,
+            append = TRUE, col.names = FALSE)</code></pre>
+    <div class="out">out2.csv 最终是 1 行表头 + 4 行数据</div>
+    <p>缺失值：写出用 <code>na = "NA"</code>（单数），想写空字符串就 <code>na = ""</code>。</p>
+    <p><b>怎么考：</b>选择题问某条 write.table 语句写出什么样的文件（E 卷原题）；编程题固定要求「用 write.csv 写出、不含行名」。</p>
+    <div class="warn"><b>易错点</b> write.table 默认 <code>row.names = TRUE</code>，会在文件里多写一列行号；要「不含行名」必须显式写 <code>row.names = FALSE</code>。</div>
+    <div class="warn"><b>易错点</b> 追加时忘写 <code>col.names = FALSE</code>，表头会一遍遍重复，文件就不能用了。</div>
+    <div class="tip"><b>技巧</b> 记参数名：读是 <code>na.strings</code>（复数），写是 <code>na</code>（单数）；读是 <code>header</code>，写是 <code>col.names</code>。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-6" data-sec="ch4-6">
+    <h3>4.6 write.csv：默认写行名，append 改不了</h3>
+    <p>人话版：write.csv 是「写 CSV 的官方模板」，默认 <code>sep = ","</code>、<code>row.names = TRUE</code>、<code>quote = TRUE</code>，并且 <b>append 固定为 FALSE，不能调</b>——想追加只能换 write.table。</p>
+    <pre class="code"><code>d &lt;- data.frame(id = 1:2, name = c("张三", "李四"), score = c(85, 92))
+write.csv(d, "out.csv")</code></pre>
+    <div class="out">out.csv 内容（多一列行号，首行第一格为空）：<br>"","id","name","score"<br>"1",1,"张三",85<br>"2",2,"李四",92</div>
+    <p>想让文件干净，写出时加 <code>row.names = FALSE</code>：</p>
+    <pre class="code"><code>write.csv(d, "out.csv", row.names = FALSE)</code></pre>
+    <div class="out">out.csv 内容：<br>"id","name","score"<br>1,"张三",85<br>2,"李四",92</div>
+    <table class="kb-table"><thead><tr><th>对比项</th><th>write.table</th><th>write.csv</th></tr></thead><tbody>
+      <tr><td>默认分隔符 sep</td><td>空格 " "</td><td>逗号 ","</td></tr>
+      <tr><td>默认写行名 row.names</td><td>TRUE</td><td>TRUE</td></tr>
+      <tr><td>append 追加</td><td>可设 append = TRUE</td><td>不能改（给 TRUE 会警告 attempt to set 'append' ignored，文件仍被覆盖）</td></tr>
+      <tr><td>适用场景</td><td>通用写文件、需要追加时</td><td>写标准 CSV（记得 row.names = FALSE）</td></tr>
+    </tbody></table>
+    <p><b>怎么考：</b>选择题直接问「关于 write.csv 哪项正确」——讲义原题答案是「默认写出行名列」；填空题问 <code>write.csv(df, "d.csv", ______ = FALSE)</code> 不写行名（填 row.names）。</p>
+    <div class="warn"><b>易错点</b> 以为 write.csv 默认不写行名——它<b>默认写</b>！所以编程题要求「不含行名」时必须写 <code>write.csv(res, out, row.names = FALSE)</code>，漏掉就多一列行号。</div>
+    <div class="warn"><b>易错点</b> 想给 CSV 追加内容时写 <code>write.csv(..., append = TRUE)</code>，R 只给一个 warning（attempt to set 'append' ignored），文件仍被覆盖。正确做法是改用 <code>write.table(..., append = TRUE)</code>。</div>
+    <div class="tip"><b>记忆口诀</b> 「write.csv 三件套：逗号、带行名、不可追加；要追加换 write.table」。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-7" data-sec="ch4-7">
+    <h3>4.7 sink() + cat()：把输出和日志写进文件</h3>
+    <p>人话版：cat 负责把内容拼成一行输出，sink 负责把接下来控制台的所有输出改道到文件。两者配成一对：<code>sink(f)</code> 开始、<code>sink()</code> 关闭。</p>
+    <ul>
+      <li><code>cat(...)</code>：默认用空格分隔各参数，<b>不自动换行</b>，要换行自己写 <code>"\n"</code>。</li>
+      <li><code>sink(file)</code>：开启重定向，之后的 cat、print 输出都写进文件，控制台不再显示。</li>
+      <li><code>sink(file, append = TRUE)</code>：续写，不覆盖原文件。</li>
+      <li><code>sink(file, split = TRUE)</code>：文件和屏幕同时输出。</li>
+      <li><code>sink()</code>：关闭重定向，恢复控制台输出（必须成对，否则后面全进文件）。</li>
+    </ul>
+    <pre class="code"><code>cat("Hello, ", "World!")    # 两个参数之间自动加一个空格
+cat("\n")
+cat("a", "b")</code></pre>
+    <div class="out">输出：Hello,  World!（"Hello, " 自带一个空格，cat 再补一个分隔空格，共 2 个空格）<br>a b</div>
+    <pre class="code"><code>sink("log.txt")
+cat("平均值 =", mean(1:10), "\n")
+cat("第二行\n")
+sink()                       # 必须成对关闭</code></pre>
+    <div class="out">log.txt 内容：<br>平均值 = 5.5<br>第二行</div>
+    <pre class="code"><code>sink("log.txt", append = TRUE)      # 追加到已有文件末尾
+cat("已处理", 3, "个文件\n")
+sink()
+sink("log.txt", split = TRUE)       # 同时显示在控制台和文件里
+cat("这条两边都能看到\n")
+sink()</code></pre>
+    <div class="out">log.txt 追加内容：已处理 3 个文件；split = TRUE 时 cat 的内容同时出现在屏幕和 log.txt</div>
+    <p>真题重现（E 卷简答题）：下面程序跑完后控制台看不到「结束」，为什么？</p>
+    <pre class="code"><code>sink("result.txt")
+cat("平均值 =", mean(1:10), "\n")
+cat("第二行\n")
+print("结束")          # 忘了写 sink() 关闭</code></pre>
+    <div class="out">原因：sink 没有关闭，print("结束") 也被写进了 result.txt，所以控制台不显示。<br>result.txt 内容：<br>平均值 = 5.5<br>第二行<br>[1] "结束"</div>
+    <p><b>怎么考：</b>选择题问某个 sink 片段的作用（覆盖、追加、还是只在控制台显示）；填空题问「追加写应写 <code>sink("out.txt", ______ = TRUE)</code>」（填 append）；简答题改错（缺 sink()）。</p>
+    <div class="warn"><b>易错点</b> sink() 必须成对关闭。忘了写 <code>sink()</code>，后面所有控制台输出（包括 print、计算结果）都会静默写进文件，排查很久才发现。</div>
+    <div class="warn"><b>易错点</b> cat 不会自动换行：连着几次 cat 会黏在同一行；要换行必须显式写 <code>"\n"</code>。</div>
+    <div class="tip"><b>记忆口诀</b> 「sink 开、cat 写、sink 关」三件套；追加加 append，双显加 split。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-8" data-sec="ch4-8">
+    <h3>4.8 综合流程：批量读入 → 汇总 → 写出 + 日志（20 分编程题模板）</h3>
+    <p>人话版：编程题最爱「同一目录下有 bj.csv、sh.csv、gz.csv，每个文件含 date、temp 两列，请写函数汇总各城市最高温与平均温，写出 report.csv，并记一条日志」。这正好把本章三个技能串起来：read.csv 读、write.csv 写、sink + cat 记日志。</p>
+    <pre class="code"><code>read_one &lt;- function(f) {
+  d &lt;- read.csv(f)                        # 默认 header = TRUE、sep = ","
+  c(最高温 = max(d$temp), 平均温 = mean(d$temp))
+}
+write_log &lt;- function(n, file = "log.txt") {
+  sink(file, append = TRUE)               # 追加，不覆盖旧日志
+  cat("已处理", n, "个文件\n")
+  sink()                                  # 必须成对关闭
+}
+temp_report &lt;- function(files, out = "report.csv") {
+  st &lt;- t(sapply(files, read_one))        # 每个文件一行：最高温、平均温
+  res &lt;- data.frame(城市 = files,
+                    最高温 = st[, "最高温"],
+                    平均温 = st[, "平均温"])
+  write.csv(res, out, row.names = FALSE)  # 不含行名
+  write_log(length(files))
+  return(res)                             # 返回汇总数据框
+}
+temp_report(c("bj.csv", "sh.csv", "gz.csv"))</code></pre>
+    <div class="out">输出：返回 3 行 3 列的数据框（城市、最高温、平均温）；report.csv 不含行号列；log.txt 内容为「已处理 3 个文件」</div>
+    <ul>
+      <li><code>sapply(files, read_one)</code> 把每个文件算出的 2 个值按列拼成 2×3 矩阵，<code>t()</code> 转置成 3×2，正好每行对应一个文件。</li>
+      <li>三个小函数各管一件事，编程题第 (2) 问「哪些功能可分装成函数」就答它们。</li>
+      <li>写出、记日志、返回值三步都不能漏，评分点通常各占一部分。</li>
+    </ul>
+    <div class="warn"><b>易错点</b> 写报告时忘 <code>row.names = FALSE</code>、写日志时忘关闭 <code>sink()</code>，是这道题最常见的两个扣分点。</div>
+    <div class="tip"><b>技巧</b> 编程题按「读入 → 计算 → 输出」分三段写，每段包成小函数；先保证能跑通，再补日志和返回值。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-9" data-sec="ch4-9">
+    <h3>本章速查表</h3>
+    <table class="kb-table"><thead><tr><th>函数</th><th>作用与默认值</th></tr></thead><tbody>
+      <tr><td><code>read.table(file, header = FALSE, sep = "")</code></td><td>读二维表为数据框；默认首行不是列名、空白分隔、na.strings = "NA"</td></tr>
+      <tr><td><code>read.csv(file)</code></td><td>读 CSV；默认 header = TRUE、sep = ","、dec = "."</td></tr>
+      <tr><td><code>read.csv("d.csv")</code></td><td>等价于 <code>read.table("d.csv", header = TRUE, sep = ",")</code></td></tr>
+      <tr><td><code>header</code></td><td>第 1 行是否为列名；read.table 默认 FALSE，read.csv 默认 TRUE</td></tr>
+      <tr><td><code>sep</code></td><td>字段分隔符；逗号 ","、分号 ";"、默认空白</td></tr>
+      <tr><td><code>col.names</code></td><td>自己指定列名</td></tr>
+      <tr><td><code>row.names = 1</code></td><td>读入时把第 1 列当行名，该列不再是数据列</td></tr>
+      <tr><td><code>skip = k</code></td><td>跳过文件开头 k 行再读</td></tr>
+      <tr><td><code>na.strings</code></td><td>读入时哪些字符串算缺失（复数 s）</td></tr>
+      <tr><td><code>fileEncoding = "UTF-8"</code></td><td>读中文文件时指定编码，防乱码</td></tr>
+      <tr><td><code>write.table(x, file, sep = " ", row.names = TRUE, col.names = TRUE)</code></td><td>通用写出；默认带行号、带表头、空格分隔、字符加引号；append 可设 TRUE</td></tr>
+      <tr><td><code>write.csv(x, file, row.names = TRUE)</code></td><td>写 CSV；默认逗号分隔、写行名；append 固定 FALSE 不可改</td></tr>
+      <tr><td>写出的缺失值参数 <code>na</code></td><td>单数，默认 "NA"（读入是 na.strings 复数）</td></tr>
+      <tr><td><code>sink(file)</code> / <code>sink()</code></td><td>开启 / 关闭输出重定向，必须成对</td></tr>
+      <tr><td><code>sink(file, append = TRUE)</code></td><td>追加写日志；<code>split = TRUE</code> 则屏幕与文件同时输出</td></tr>
+      <tr><td><code>cat(..., "\n")</code></td><td>拼接输出，默认空格分隔、不自动换行</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="kb-section" id="ch4-10" data-sec="ch4-10">
+    <h3>自测清单</h3>
+    <p>逐条打勾，打不上的回到对应小节再读一遍：</p>
+    <ul>
+      <li>我能说出 read.table 的三个默认值：header = FALSE、sep = 空白、na.strings = "NA"（4.2）。</li>
+      <li>我能写出「逗号分隔、第一行是列名」的读入语句，并知道漏写 header = TRUE 会得到 V1、V2 这样的列名（4.2）。</li>
+      <li>我会用 sep、col.names、row.names、skip 读一个格式不规整的文件（4.3）。</li>
+      <li>我记住「读入用 na.strings（复数），写出用 na（单数）」（4.3、4.5）。</li>
+      <li>我能默写 read.csv 与 read.table 的等价写法（4.4）。</li>
+      <li>我知道中文文件乱码要加 fileEncoding，Windows 常见 GBK、跨平台常用 UTF-8（4.4）。</li>
+      <li>我能用 write.table 写出空格分隔或逗号分隔的文件，并去掉行号（4.5）。</li>
+      <li>我知道 write.csv 默认会写行名，必须加 row.names = FALSE 才干净（4.6）。</li>
+      <li>我知道 write.csv 的 append 不能改，追加要用 write.table(append = TRUE)（4.6）。</li>
+      <li>我能写出 sink → cat → sink 的三件套，并用 append = TRUE、split = TRUE 控制追加与双显（4.7）。</li>
+      <li>我能解释「忘记 sink() 关闭会导致后续输出全部进文件」（4.7）。</li>
+      <li>我能把「批量读入 → 计算 → write.csv 写出（不含行名）→ sink + cat 记日志 → 返回数据框」串成完整函数（4.8）。</li>
+    </ul>
+  </div>
+</section>

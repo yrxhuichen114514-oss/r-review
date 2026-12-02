@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="description" content="R 语言期末 29 天零基础复习计划：从 12 月 2 日到 12 月 30 日下午考试">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="R 冲刺">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>复习计划 · R 语言期末冲刺</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+try {
+  var _t = JSON.parse(localStorage.getItem('rr.theme'));
+  if (!_t) _t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', _t);
+} catch (e) {}
+</script>
+</head>
+<body data-page="plan">
+<div id="app-header"></div>
+
+<main class="plan-wrap">
+  <div class="plan-head">
+    <div>
+      <h1>🗓️ 29 天复习计划</h1>
+      <p>零基础起步 · 每天约 1.5 小时 · 12 月 2 日 → 12 月 30 日（含考试日）</p>
+    </div>
+    <div id="plan-countdown" class="small muted"></div>
+  </div>
+
+  <div class="phase-legend" id="phase-legend"></div>
+  <div class="plan-overview" id="plan-overview"></div>
+
+  <div class="plan-tip">
+    <b>怎么用这份计划</b>
+    每天按顺序完成任务，点左边的圆圈打卡；完成一项就点一下，进度会自动保存。任务里的链接可以直接跳到对应知识库小节或题目。
+    某天没做完不要慌，先保证「刷题 + 错题」两项，知识库可以顺延一天。冲刺阶段（12/22 起）每天一套卷，严格计时。
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 14px;gap:10px;flex-wrap:wrap">
+    <h2 style="font-size:20px">每日安排</h2>
+    <button class="btn btn-sm btn-soft" id="jump-today">📍 跳到今天</button>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+
+  <div class="card card-pad" style="margin-top:26px">
+    <h2 style="font-size:19px;margin-bottom:12px">🎯 考场策略（12 月 30 日下午）</h2>
+    <div class="grid grid-2">
+      <div>
+        <h3 style="font-size:14px;margin-bottom:8px">时间分配（90 分钟）</h3>
+        <ul style="margin:0;padding-left:20px;line-height:1.9;color:var(--ink-2);font-size:14px">
+          <li>选择 + 填空：30 分钟（每题不超过 1.5 分钟）</li>
+          <li>简答题：25 分钟（5 分题 8 分钟，15 分题 17 分钟）</li>
+          <li>程序设计：25 分钟（先框架，再补全）</li>
+          <li>检查：10 分钟（重点查默认参数、中文标点、函数名拼写）</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-size:14px;margin-bottom:8px">拿分要点</h3>
+        <ul style="margin:0;padding-left:20px;line-height:1.9;color:var(--ink-2);font-size:14px">
+          <li>选择题：不确定就用排除法，注意 <code>header</code>、<code>row.names</code>、<code>append</code> 默认值</li>
+          <li>填空题：写 R 表达式，区分 <code>read</code> 的 <code>na.strings</code> 与 <code>write</code> 的 <code>na</code></li>
+          <li>简答题：先写输出结果，再写原因/区别，分点作答</li>
+          <li>编程题：函数签名 + 循环 + 返回数据框，写完检查 <code>row.names = FALSE</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="warn" style="margin-top:16px"><b>最后提醒</b>本课程不考数组（array）、数据重塑（reshape / melt / dcast / tidyr）、<code>car::recode()</code>、eigen/svd、时间序列 ts、爬虫与管道；但逻辑重编码、<code>cut()</code>、<code>ifelse()</code>、<code>%in%</code> 是重点，别漏。</div>
+  </div>
+</main>
+
+<footer id="site-footer"></footer>
+<div id="bottom-nav"></div>
+
+<script src="assets/common.js"></script>
+<script src="assets/plan-data.js"></script>
+<script src="assets/plan-core.js"></script>
+<script src="assets/plan.js"></script>
+</body>
+</html>

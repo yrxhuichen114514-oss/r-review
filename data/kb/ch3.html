@@ -1,0 +1,334 @@
+<section class="chapter" id="ch3" data-chapter="3">
+  <header class="chapter-head">
+    <div class="chapter-kicker">第 3 章 · 控制流框架</div>
+    <h2>控制流框架</h2>
+    <p class="chapter-lead">本章解决四件事：把重复代码打包成函数、让程序按条件走（if / ifelse / switch）、让程序重复执行（for / while / repeat）、用 apply 族批量计算。本章在试卷中约 15–25 分：选择、填空 2–3 题（apply 的 MARGIN、lapply 与 sapply 的返回类型、循环执行次数、函数返回值），简答题 5 分几乎固定为「读程序写输出 + 说明 break 与 next 的区别」，程序设计 20 分常要求用「自定义函数 + ifelse + apply」完成成绩汇总。</p>
+    <div class="chapter-meta">
+      <span class="meta-pill">预计 100 分钟</span>
+      <span class="meta-pill">考点：函数、分支、三类循环、apply 族</span>
+    </div>
+  </header>
+
+  <div class="kb-section" id="ch3-1" data-sec="ch3-1">
+    <h3>3.1 函数：把重复代码打包</h3>
+    <p>人话版：如果你要把「算圆面积」的公式抄十遍，不如写一个函数，以后每次只写一行调用。函数就是一段起了名字、可以反复调用的代码。</p>
+    <p>规则：定义格式是 <code>函数名 &lt;- function(形参) { 函数体 }</code>，调用时写 <code>函数名(实参)</code>。即使没有参数，定义和调用时的括号也不能省。形参可以给默认值，如 <code>function(x, k = 2)</code>——调用时不给这个参数，就自动取默认值。</p>
+    <pre class="code"><code>area &lt;- function(r, pi = 3.14) {
+  pi * r^2
+}
+area(2)                 # 没给 pi，用默认值 3.14
+area(2, pi = 3.14159)   # 显式传入 pi
+area(pi = 3.14, r = 2)  # 命名实参，顺序可以打乱</code></pre>
+    <div class="out">输出：[1] 12.56；[1] 12.56636；[1] 12.56</div>
+    <p>无参函数也一样，花括号里最后一句就是返回值（下一节细讲）：</p>
+    <pre class="code"><code>hello &lt;- function() {
+  "hello world!"
+}
+hello()</code></pre>
+    <div class="out">输出：[1] "hello world!"</div>
+    <p><b>怎么考：</b>选择题给一个带默认参数的函数，问 <code>f(2)</code> 的返回值；程序设计题第一步往往就是「写成函数形式」。</p>
+    <div class="warn"><b>易错点</b> 默认参数只在「调用时没给」才生效；形参名要和调用时的名字对得上，<code>area(2, PI = 3.14)</code> 会报错 <code>unused argument</code>，因为 <code>PI</code> 不是形参 <code>pi</code>。</div>
+    <div class="tip"><b>记忆口诀</b> 「定义用 function，调用加括号；没有参数也得写 ()，默认参数可省略」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-2" data-sec="ch3-2">
+    <h3>3.2 return 与隐式返回：函数到底返回什么</h3>
+    <p>人话版：函数干完活要交结果。你可以用 <code>return()</code> 主动交卷，也可以什么都不说——R 会把函数体最后一个表达式的值当作结果交出去，这叫隐式返回。</p>
+    <ul>
+      <li><code>return(值)</code>：立即结束函数，后面的语句一句都不再执行。</li>
+      <li>不写 return：返回「最后一个表达式」的值；前面那些语句只是过程。</li>
+      <li>最后一行若是赋值语句（如 <code>y &lt;- x * 2</code>）：结果仍然被返回，但它是「不可见（invisible）」的，直接打印函数调用看不到，赋给变量却拿得到。</li>
+      <li>要一次返回多个结果：用 <code>list()</code> 或命名向量 <code>c(mean = ..., max = ...)</code>。</li>
+    </ul>
+    <pre class="code"><code>f &lt;- function(a, b = 10) {
+  a + b      # 不是最后一句，算了也不交
+  a * b      # 最后一句 → 隐式返回
+}
+f(2)         # 2 * 10 = 20</code></pre>
+    <div class="out">输出：[1] 20（不是 12，12 被后面的 20 顶掉了）</div>
+    <pre class="code"><code>g &lt;- function(x) {
+  if (x &lt; 0) return("负数")   # 一旦执行 return，函数立刻结束
+  "非负"                      # 没触发 return 才会走到这里
+}
+g(-5)
+g(3)</code></pre>
+    <div class="out">输出：[1] "负数"；[1] "非负"</div>
+    <pre class="code"><code>h &lt;- function(x) {
+  y &lt;- x * 2                # 最后一句是赋值
+}
+h(3)                        # 控制台什么都不显示
+z &lt;- h(3)
+z                           # 但值确实返回了</code></pre>
+    <div class="out">输出：h(3) 看不到打印；z 为 [1] 6</div>
+    <pre class="code"><code>stat &lt;- function(x) {
+  list(mean = mean(x), max = max(x))
+}
+stat(c(1, 2, 3, 4))</code></pre>
+    <div class="out">输出：$mean [1] 2.5；$max [1] 4（类型是 list）</div>
+    <p><b>怎么考：</b>填空题「不写 return 时默认返回______的值」（答：最后一个表达式）；选择题给多行函数体问返回值；简答题让写输出。</p>
+    <div class="warn"><b>易错点</b> <code>return()</code> 后面的代码永远是「死代码」。很多人把 return 写在 if 里，却没注意条件不成立时会继续往下走，逻辑就错了。</div>
+    <div class="tip"><b>记忆口诀</b> 「有 return 立刻走，没 return 看末句；末句若是赋值句，结果还在、打印没有」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-3" data-sec="ch3-3">
+    <h3>3.3 if / else if / else：单值条件分支</h3>
+    <p>人话版：如果……就……否则……。条件是长度恰好为 1 的 TRUE / FALSE，R 只能按一个结论决定走哪条路。</p>
+    <pre class="code"><code>grade &lt;- function(x) {
+  if (x &gt;= 90) {
+    "A"
+  } else if (x &gt;= 70) {
+    "B"
+  } else if (x &gt;= 60) {
+    "C"
+  } else {
+    "D"
+  }
+}
+grade(86)
+grade(55)
+grade(60)</code></pre>
+    <div class="out">输出：[1] "B"；[1] "D"；[1] "C"</div>
+    <p>判断顺序必须从高到低写：86 先过 <code>&gt;= 90</code> 不成立，再过 <code>&gt;= 70</code> 成立，得 "B"；如果把 <code>&gt;= 60</code> 写在最前面，86 也会先命中 "C"，后面就不看了。</p>
+    <p><b>怎么考：</b>选择题给条件问走哪个分支；简答题常要求写一个「分数转等级」的函数；编程题里它与 <code>ifelse()</code> 配合使用。</p>
+    <div class="warn"><b>易错点</b> 两个常见坑：1）<code>}</code> 和 <code>else</code> 必须写在同一行（写成 <code>} else {</code>），否则 R 报 <code>unexpected 'else'</code>。2）条件必须是长度 1 的逻辑值：<code>if (c(TRUE, FALSE))</code> 会报错，<code>if (NA)</code> 会报「missing value where TRUE/FALSE needed」。</div>
+    <div class="tip"><b>技巧</b> 等级判断写成函数，按从高到低的顺序写 else if 并让每一档区间不重叠，是这类题的标准答案结构。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-4" data-sec="ch3-4">
+    <h3>3.4 ifelse 与 switch：整列判断与按名选择</h3>
+    <p><b>ifelse(条件向量, 值1, 值2)</b> 是向量化的 if：条件逐个元素判断，TRUE 取「值1」，FALSE 取「值2」，返回与条件等长的向量。它一次能处理一整列成绩，是第五章「重编码」的主力函数。</p>
+    <pre class="code"><code>x &lt;- c(55, 72, 61)
+ifelse(x &gt;= 60, "及格", "不及格")
+s &lt;- c(95, 85, 60)
+ifelse(s &gt;= 90, "A", ifelse(s &gt;= 60, "及格", "不及格"))</code></pre>
+    <div class="out">输出：[1] "不及格" "及格" "及格"；[1] "A" "及格" "及格"</div>
+    <p><b>switch(EXPR, 名字 = 值, ..., 默认值)</b>：按名字（字符）多选一。最后一个没有名字的项充当兜底；既没匹配、又没写兜底时返回 <code>NULL</code>。</p>
+    <pre class="code"><code>switch("Wed",
+       Mon = "星期一",
+       Wed = "星期三",
+       "未知的星期")
+switch("x", a = 1, b = 2)        # 没有 x 分支，也没有兜底
+f &lt;- function(op, a, b) {
+  switch(op,
+         add = a + b,
+         sub = a - b,
+         "不支持的运算")
+}
+f("add", 3, 5)</code></pre>
+    <div class="out">输出：[1] "星期三"；NULL；[1] 8</div>
+    <p><b>怎么考：</b>选择题固定考 <code>switch("b", a = "苹果", b = "香蕉", c = "橙子")</code> 的结果和「无匹配返回 NULL」；<code>ifelse</code> 则是编程题里一次给整列打标签的标准写法。</p>
+    <div class="warn"><b>易错点</b> 不要把 <code>if</code> 直接作用在向量上：<code>if (x &gt;= 60) "及格" else "不及格"</code>（x 是向量）会报错「条件长度大于 1」，整列判断只能用 <code>ifelse()</code>。</div>
+    <div class="tip"><b>记忆口诀</b> 「if 管一件事，ifelse 管一列事，switch 按名字选一件事」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-5" data-sec="ch3-5">
+    <h3>3.5 for 循环：按元素逐个处理</h3>
+    <p>人话版：手里有一串东西，从头到尾每个都过一遍。<code>for (i in x)</code> 里，i 依次等于 x 的每一个元素；x 可以是数值、字符、逻辑向量，甚至是列表。</p>
+    <pre class="code"><code>total &lt;- 0
+for (i in 1:5) {
+  total &lt;- total + i
+}
+total
+for (name in c("小明", "小华", "小刚")) {
+  cat(name, "非常厉害！\n", sep = "")
+}</code></pre>
+    <div class="out">输出：[1] 15<br>小明非常厉害！<br>小华非常厉害！<br>小刚非常厉害！</div>
+    <p>for 也可以用逻辑向量驱动，元素是什么就取什么：</p>
+    <pre class="code"><code>for (v in c(TRUE, FALSE, NA)) {
+  print(v)
+}</code></pre>
+    <div class="out">输出：[1] TRUE；[1] FALSE；[1] NA</div>
+    <p><b>怎么考：</b>选择题、填空题给带累加或累乘的 for 程序问结果，常和 <code>next</code>、<code>break</code> 组合出现（3.7 节专练）。</p>
+    <div class="warn"><b>易错点</b> <code>for (i in x)</code> 里的 i 是「元素的值」，不是「下标」。想按位置取别的向量要写 <code>for (i in 1:length(x))</code> 再用 <code>x[i]</code>；若 x 是 <code>c(10, 20, 30)</code>，直接 <code>x[i]</code> 会去取第 10、20、30 个元素，得到 NA。</div>
+    <div class="tip"><b>技巧</b> 「次数固定、手上有现成集合」用 for；「不知道要跑几次、要看条件」用 while 或 repeat。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-6" data-sec="ch3-6">
+    <h3>3.6 while 与 repeat：条件驱动的循环</h3>
+    <p>人话版：while 是「先看条件再进门」——条件一开始就是假，循环体一次都不执行；repeat 是「先干一次再看条件」——至少执行一次，而且必须自己写 <code>break</code> 才能停下来（相当于 C 语言的 do...while）。</p>
+    <pre class="code"><code>i &lt;- 5
+while (i &gt; 2) {
+  i &lt;- i - 1
+}
+i</code></pre>
+    <div class="out">输出：[1] 2，循环体共执行 3 次</div>
+    <table class="kb-table"><thead><tr><th>判断</th><th>条件 i &gt; 2</th><th>动作</th><th>i 变成</th></tr></thead><tbody>
+      <tr><td>第 1 次</td><td>5 &gt; 2 真</td><td>执行循环体</td><td>4</td></tr>
+      <tr><td>第 2 次</td><td>4 &gt; 2 真</td><td>执行循环体</td><td>3</td></tr>
+      <tr><td>第 3 次</td><td>3 &gt; 2 真</td><td>执行循环体</td><td>2</td></tr>
+      <tr><td>第 4 次</td><td>2 &gt; 2 假</td><td>退出循环</td><td>2</td></tr>
+    </tbody></table>
+    <pre class="code"><code>n &lt;- 0
+while (n &gt; 5) {
+  n &lt;- n + 1
+}
+n          # 条件一开始就假，循环体一次都没跑</code></pre>
+    <div class="out">输出：[1] 0</div>
+    <pre class="code"><code>count &lt;- 0
+repeat {
+  count &lt;- count + 1
+  print(count)
+  if (count == 3) break
+}</code></pre>
+    <div class="out">输出：[1] 1；[1] 2；[1] 3（数到 3 时 break 跳出）</div>
+    <p><b>怎么考：</b>填空题「<code>i &lt;- 5; while (i &gt; 2) { i &lt;- i - 1 }</code> 中循环体执行______次」（答：3）；选择、填空考「repeat 至少执行 1 次，必须配 break 才能退出」。</p>
+    <div class="warn"><b>易错点</b> repeat 里忘了写 break 就是死循环，控制台停不下来；while 不能保证「至少执行一次」，需要这个语义时只能选 repeat。</div>
+    <div class="tip"><b>记忆口诀</b> 「repeat 先执行后判断，至少一次；while 先判断后执行，可能零次」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-7" data-sec="ch3-7">
+    <h3>3.7 break 与 next：方向完全相反的两个跳出</h3>
+    <p>人话版：break 是掀桌子走人，整个循环立刻结束；next 是「这一轮不要了」，直接进入下一轮，循环本身还在继续。</p>
+    <ul>
+      <li><code>break</code>：立即跳出整个循环，后面的轮次都不再执行。</li>
+      <li><code>next</code>：跳过本轮循环体内剩余的语句，直接进入下一轮迭代。</li>
+    </ul>
+    <p>这是讲义里的原题，简答题 5 分就考它。请跟着表格逐行推演：</p>
+    <pre class="code"><code>n &lt;- 0
+repeat {
+  n &lt;- n + 2
+  if (n &gt; 7) break
+  if (n == 4) next
+  cat(n, " ")
+}</code></pre>
+    <table class="kb-table"><thead><tr><th>轮次</th><th>执行后 n</th><th>n &gt; 7？</th><th>n == 4？</th><th>动作</th></tr></thead><tbody>
+      <tr><td>1</td><td>2</td><td>否</td><td>否</td><td>cat 打印 2</td></tr>
+      <tr><td>2</td><td>4</td><td>否</td><td>是，执行 next</td><td>跳过 cat，直接下一轮</td></tr>
+      <tr><td>3</td><td>6</td><td>否</td><td>否</td><td>cat 打印 6</td></tr>
+      <tr><td>4</td><td>8</td><td>是，执行 break</td><td>不再判断</td><td>结束整个循环</td></tr>
+    </tbody></table>
+    <div class="out">输出：2  6（cat 的「空格串」前还会自动补一个分隔空格，所以实际是两个空格；考试按 2 6 作答即可）</div>
+    <p>再看 for + next 的版本，真题里 next 与 break 各考过一次：</p>
+    <pre class="code"><code>x &lt;- 0
+for (i in 1:5) {
+  if (i == 3) next       # 第 3 轮跳过，循环继续
+  x &lt;- x + i
+}
+x
+x2 &lt;- 0
+for (i in 1:5) {
+  if (i == 3) break      # 第 3 轮直接结束整个循环
+  x2 &lt;- x2 + i
+}
+x2</code></pre>
+    <table class="kb-table"><thead><tr><th>i</th><th>第一个循环（next）x</th><th>第二个循环（break）x2</th></tr></thead><tbody>
+      <tr><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>2</td><td>3</td><td>3</td></tr>
+      <tr><td>3</td><td>next，x 仍为 3</td><td>break，x2 仍为 3，循环结束</td></tr>
+      <tr><td>4</td><td>3 + 4 = 7</td><td>不执行</td></tr>
+      <tr><td>5</td><td>7 + 5 = 12</td><td>不执行</td></tr>
+    </tbody></table>
+    <div class="out">输出：x 为 [1] 12；x2 为 [1] 3</div>
+    <p>再练一个「只累加偶数」的写法（讲义练习与 C 卷填空同类）：</p>
+    <pre class="code"><code>y &lt;- 0
+for (i in 1:10) {
+  if (i %% 2 != 0) next    # 奇数跳过本轮
+  y &lt;- y + i               # 只有偶数累加
+}
+y</code></pre>
+    <div class="out">输出：[1] 30（2 + 4 + 6 + 8 + 10）</div>
+    <p><b>怎么考：</b>简答题 5 分基本固定——读程序写输出，再问把 <code>next</code> 改成 <code>break</code> 后结果是多少，最后简述两者区别。把本节三段程序亲手推一遍，这 5 分就稳了。</p>
+    <div class="warn"><b>易错点</b> next 会跳过「本轮剩下的所有语句」。如果你把变量更新写在 next 后面，它永远不执行，就会死循环：<code>i &lt;- 1; while (i &lt;= 5) { if (i == 3) next; i &lt;- i + 1 }</code> 中 i 卡在 3 出不去。</div>
+    <div class="warn"><b>易错点</b> 别把两者写反：next 不结束循环，只是「这一轮到此为止」；break 不进入下一轮，而是「整个循环到此为止」。</div>
+    <div class="tip"><b>记忆口诀</b> 「next 跳过这一轮，break 结束整个循环；一个往前跨，一个往外跳」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-8" data-sec="ch3-8">
+    <h3>3.8 apply：按行 / 按列批量计算</h3>
+    <p>人话版：矩阵有很多行和列，要对每一行（或每一列）做同一件事，用 for 写循环又长又慢，<code>apply()</code> 一行就能搞定。</p>
+    <p>格式：<code>apply(X, MARGIN, FUN, ...)</code>。X 是矩阵或数据框；MARGIN 决定方向：<b>1 = 按行，2 = 按列</b>（口诀「1 行 2 列」）；FUN 是要套用的函数；<code>...</code> 里的额外参数会原样传给 FUN，而不是给 apply 自己。</p>
+    <pre class="code"><code>X &lt;- matrix(1:12, nrow = 3)
+X
+apply(X, 1, mean)   # MARGIN = 1：每一行求均值
+apply(X, 2, mean)   # MARGIN = 2：每一列求均值</code></pre>
+    <div class="out">输出：X 为 3 行 4 列（按列填充：第 1 行 1 4 7 10，第 2 行 2 5 8 11，第 3 行 3 6 9 12）<br>apply(X, 1, mean)：5.5 6.5 7.5<br>apply(X, 2, mean)：2 5 8 11</div>
+    <table class="kb-table"><thead><tr><th>写法</th><th>方向</th><th>对谁调用 FUN</th><th>结果长度</th></tr></thead><tbody>
+      <tr><td><code>apply(X, 1, FUN)</code></td><td>按行</td><td>每一行</td><td>行数 nrow(X)</td></tr>
+      <tr><td><code>apply(X, 2, FUN)</code></td><td>按列</td><td>每一列</td><td>列数 ncol(X)</td></tr>
+    </tbody></table>
+    <pre class="code"><code>X &lt;- matrix(1:6, nrow = 2)
+apply(X, 2, sum)                      # 列和：1+2，3+4，5+6
+apply(matrix(1:8, nrow = 2), 1, max)  # 行最大值
+Y &lt;- matrix(1:24, 4, 6)
+apply(Y, 1, mean)                     # 真题：4 行 6 列求行均值</code></pre>
+    <div class="out">输出：[1] 3 7 11；[1] 7 8；[1] 11 12 13 14</div>
+    <p>带缺失值时，<code>max</code> 的 <code>na.rm = TRUE</code> 要写在 apply 的后面，它会被 <code>...</code> 转交给 <code>max</code>：</p>
+    <pre class="code"><code>X &lt;- matrix(1:6, nrow = 2)
+X[1, 2] &lt;- NA
+apply(X, 1, max)                 # 第 1 行含 NA，结果就是 NA
+apply(X, 1, max, na.rm = TRUE)   # na.rm 传给了 max</code></pre>
+    <div class="out">输出：[1] NA 6；[1] 5 6</div>
+    <p>FUN 也可以是自定义的匿名函数：</p>
+    <pre class="code"><code>X &lt;- matrix(1:4, nrow = 2)
+apply(X, 1, function(x) sum(x^2))   # 每一行的平方和</code></pre>
+    <div class="out">输出：[1] 10 20（第 1 行 1²+3²，第 2 行 2²+4²）</div>
+    <div class="tip"><b>技巧</b> 行和、列和有专用快车道：<code>rowSums(X)</code>、<code>colSums(X)</code>，均值对应 <code>rowMeans()</code>、<code>colMeans()</code>；考试两种写法都认。</div>
+    <div class="warn"><b>易错点</b> 方向写反是最高频失分点：求行均值要写 <code>apply(X, 1, mean)</code>，写成 <code>apply(X, 2, mean)</code> 得到的是列均值（B 卷简答题就给了这段错误程序让你改）。</div>
+    <div class="warn"><b>易错点</b> <code>na.rm = TRUE</code> 不是 apply 自己的参数，而是通过 <code>...</code> 交给 FUN（这里是 max）的参数，必须写在 FUN 之后：<code>apply(X, 1, max, na.rm = TRUE)</code>。</div>
+    <p><b>怎么考：</b>选择题算 apply 的输出；填空题问「MARGIN = 1 表示对什么操作」；简答题改错；程序设计题用 apply 按行算总分和平均分。</p>
+  </div>
+
+  <div class="kb-section" id="ch3-9" data-sec="ch3-9">
+    <h3>3.9 lapply 与 sapply：一个恒返回 list，一个尽量简化</h3>
+    <p>人话版：<code>lapply</code> 把 X 的每个元素拿出来挨个调用 FUN，结果装进一个 list 返回——<b>一定返回 list</b>。<code>sapply</code> 干同样的活，最后「能简化就简化」：结果长度都为 1 就变向量，长度相同就变矩阵，简化不了才退回 list。</p>
+    <pre class="code"><code>lapply(1:3, function(x) x^2)    # 结果一定是 list
+sapply(1:3, function(x) x^2)    # 结果尽量简化为向量</code></pre>
+    <div class="out">输出：lapply 为 [[1]] 1、[[2]] 4、[[3]] 9（list）；sapply 为 [1] 1 4 9（数值向量）</div>
+    <p>真题考法：给一个矩阵，问 lapply 返回什么类型。矩阵会被「按列拉直」当成 4 个元素逐个处理：</p>
+    <pre class="code"><code>X &lt;- matrix(1:4, nrow = 2)
+lapply(X, function(z) z^2)
+sapply(X, function(z) z^2)</code></pre>
+    <div class="out">输出：lapply 是长度为 4 的 list（1、4、9、16）；sapply 是数值向量 [1] 1 4 9 16</div>
+    <p>sapply 能简化成矩阵的例子：</p>
+    <pre class="code"><code>sapply(1:2, function(x) c(平方 = x^2, 立方 = x^3))</code></pre>
+    <div class="out">输出：2 行 2 列的矩阵，两行名为「平方」「立方」，两列依次对应 x = 1 与 x = 2：平方一行是 1 4，立方一行是 1 8</div>
+    <p>作用在带名字的列表上，结果也会带名字：</p>
+    <pre class="code"><code>sapply(list(a = 1:3, b = 4:6), sum)</code></pre>
+    <div class="out">输出：a 为 6、b 为 15 的命名数值向量（1+2+3 = 6，4+5+6 = 15）</div>
+    <p>批量读文件也常用它：<code>lapply(files, read.csv)</code> 一次读入多个文件，返回一个 list（第 4 章编程题的常见起点）。</p>
+    <p><b>怎么考：</b>选择题辨析返回值类型（「lapply 返回向量」是经典错误选项）；编程题用 sapply 批量转换或分组汇总。</p>
+    <div class="warn"><b>易错点</b> lapply 永远返回 list，哪怕 FUN 只返回一个数字；选项里说它「返回数值向量」一定是错的。</div>
+    <div class="warn"><b>易错点</b> sapply 只是「尽量」简化：各元素长度不一致、或类型没法统一时，它仍然返回 list，所以不能断言 sapply 一定给向量。</div>
+    <div class="tip"><b>记忆口诀</b> 「lapply 是 list 保险箱，sapply 能简就简；看返回值类型先想输入的形状」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-10" data-sec="ch3-10">
+    <h3>本章速查表</h3>
+    <table class="kb-table"><thead><tr><th>语法 / 函数</th><th>作用</th><th>关键点与默认值</th></tr></thead><tbody>
+      <tr><td><code>f &lt;- function(形参) { 函数体 }</code></td><td>定义函数</td><td>无参也要写 ()；调用写 <code>f(实参)</code></td></tr>
+      <tr><td><code>function(x, k = 2)</code></td><td>默认参数</td><td>调用时省略该参数才取默认值</td></tr>
+      <tr><td><code>return(值)</code></td><td>显式返回</td><td>立即结束函数，后面的语句不执行</td></tr>
+      <tr><td>省略 return</td><td>隐式返回</td><td>返回最后一个表达式的值；末句是赋值则结果不可见</td></tr>
+      <tr><td><code>if (条件) ... else ...</code></td><td>单值分支</td><td>条件须长度 1；<code>} else {</code> 必须同行</td></tr>
+      <tr><td><code>ifelse(条件向量, a, b)</code></td><td>向量化分支</td><td>返回等长向量，可嵌套</td></tr>
+      <tr><td><code>switch(EXPR, 名 = 值, 默认)</code></td><td>按名字多选一</td><td>无匹配且无兜底时返回 NULL</td></tr>
+      <tr><td><code>for (i in x) { }</code></td><td>按元素遍历</td><td>x 可为数值、字符、逻辑向量或列表</td></tr>
+      <tr><td><code>while (条件) { }</code></td><td>先判断后执行</td><td>可能一次都不执行</td></tr>
+      <tr><td><code>repeat { ... }</code></td><td>先执行后判断</td><td>至少执行 1 次，必须配 break</td></tr>
+      <tr><td><code>break</code></td><td>跳出整个循环</td><td>循环到此结束</td></tr>
+      <tr><td><code>next</code></td><td>跳过本轮剩余语句</td><td>直接进入下一轮，循环继续</td></tr>
+      <tr><td><code>apply(X, MARGIN, FUN, ...)</code></td><td>按行 / 按列批量计算</td><td>1 行、2 列；<code>...</code> 传给 FUN</td></tr>
+      <tr><td><code>lapply(X, FUN)</code></td><td>逐元素处理</td><td>恒返回 list</td></tr>
+      <tr><td><code>sapply(X, FUN)</code></td><td>逐元素处理并简化</td><td>simplify 默认 TRUE，尽量给向量 / 矩阵</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="kb-section" id="ch3-11" data-sec="ch3-11">
+    <h3>自测清单</h3>
+    <p>逐条打勾，打不上的回到对应小节再读一遍：</p>
+    <ul>
+      <li>我能用 <code>function(形参, 默认值)</code> 定义一个函数并正确调用（3.1）。</li>
+      <li>我能说出 return 与隐式返回的区别，并判断「末句是赋值」时会发生什么（3.2）。</li>
+      <li>我能写 if / else if / else 从高到低判断等级，并知道 <code>}</code> 和 <code>else</code> 要写在同一行（3.3）。</li>
+      <li>我能用 <code>ifelse()</code> 给整列成绩打「及格 / 不及格」标签（3.4）。</li>
+      <li>我能预测 <code>switch()</code> 的返回值，知道无匹配且无兜底时返回 NULL（3.4）。</li>
+      <li>我能写出 for / while / repeat 三种循环，并说出「repeat 至少 1 次、while 可能 0 次」（3.5、3.6）。</li>
+      <li>我能手推带 break 与 next 的循环输出：<code>2 6</code>、<code>12</code>、<code>3</code>、<code>30</code> 这些结果不看答案也算得对（3.7）。</li>
+      <li>我能解释「next 写在变量更新之前会死循环」（3.7）。</li>
+      <li>我牢记 MARGIN：1 是行、2 是列，并会算 <code>apply(X, 1, mean)</code> 与 <code>apply(X, 2, sum)</code>（3.8）。</li>
+      <li>我知道 <code>na.rm = TRUE</code> 通过 <code>...</code> 传给 FUN，不是 apply 的参数（3.8）。</li>
+      <li>我能区分 lapply（恒返回 list）与 sapply（尽量简化为向量 / 矩阵）（3.9）。</li>
+      <li>我能把「函数 + ifelse + apply」组合成一段完整的成绩汇总程序（3.2、3.4、3.8）。</li>
+    </ul>
+  </div>
+</section>

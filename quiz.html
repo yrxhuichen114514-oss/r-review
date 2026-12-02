@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="description" content="R 语言期末刷题：章节练习、随机练习、5 套全真模拟卷、错题本、收藏夹">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="R 冲刺">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>刷题 · R 语言期末冲刺</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+try {
+  var _t = JSON.parse(localStorage.getItem('rr.theme'));
+  if (!_t) _t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', _t);
+} catch (e) {}
+</script>
+</head>
+<body data-page="quiz">
+<div id="app-header"></div>
+
+<main class="quiz-wrap">
+  <!-- ================= 设置页 ================= -->
+  <section id="view-setup">
+    <div class="plan-head" style="margin-bottom:6px">
+      <div>
+        <h1>✍️ 刷题</h1>
+        <p>题库 = 老师 5 套期末卷（115 题）+ 课堂练习。选择模式，开始今天的练习。</p>
+      </div>
+    </div>
+
+    <div class="grid grid-4" id="quiz-stats" style="margin:14px 0 8px"></div>
+
+    <div class="section-block">
+      <div class="section-title"><h2>选择练习模式</h2><span class="sub" id="mode-hint">点击卡片切换</span></div>
+      <div class="mode-grid" id="mode-grid"></div>
+    </div>
+
+    <div class="card card-pad" id="options-panel"></div>
+
+    <div style="text-align:center;margin:24px 0 10px">
+      <button class="btn btn-primary btn-lg" id="start-btn">开始练习</button>
+      <div class="small muted" id="start-hint" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card card-pad" style="margin-top:18px">
+      <h3 style="font-size:15px;margin-bottom:10px">📈 各章正确率</h3>
+      <div id="chapter-acc"></div>
+    </div>
+
+    <div class="card card-pad" style="margin-top:18px">
+      <h3 style="font-size:15px;margin-bottom:6px">💾 进度备份</h3>
+      <p class="small muted" style="margin-bottom:12px">学习进度只保存在当前浏览器里。换设备、清缓存前可以先导出备份；在另一台设备导入即可接着学。</p>
+      <div class="chip-row">
+        <button class="btn btn-sm" id="export-btn">⬇️ 导出进度</button>
+        <label class="btn btn-sm" style="margin:0">⬆️ 导入进度<input type="file" id="import-file" accept="application/json,.json" style="display:none"></label>
+        <button class="btn btn-sm" id="reset-btn" style="color:var(--bad)">🗑️ 清空进度</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 答题页 ================= -->
+  <section id="view-run" class="hidden quiz-shell">
+    <div class="quiz-top">
+      <button class="icon-btn" id="quit-btn" title="退出练习" aria-label="退出">←</button>
+      <span class="qid" id="run-title"></span>
+      <div class="quiz-progress"><div class="bar"><i id="run-progress" style="width:0%"></i></div></div>
+      <span class="small muted" id="run-count"></span>
+      <span class="quiz-timer hidden" id="run-timer">90:00</span>
+    </div>
+    <div class="q-card" id="q-card"></div>
+    <div class="q-nav" id="q-nav"></div>
+  </section>
+
+  <!-- ================= 结果页 ================= -->
+  <section id="view-result" class="hidden"></section>
+</main>
+
+<footer id="site-footer"></footer>
+<div id="bottom-nav"></div>
+
+<script src="data/questions-exam.js"></script>
+<script src="data/questions-extra.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/plan-data.js"></script>
+<script src="assets/plan-core.js"></script>
+<script src="assets/quiz.js"></script>
+</body>
+</html>

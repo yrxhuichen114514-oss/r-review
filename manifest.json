@@ -1,0 +1,17 @@
+{
+  "name": "R 语言期末冲刺",
+  "short_name": "R 冲刺",
+  "description": "R 语言期末复习与刷题：知识库、5 套期末卷、错题本、28 天复习计划",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6fc",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
