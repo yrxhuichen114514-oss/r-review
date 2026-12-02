@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="description" content="R 语言期末复习知识库：第 1–5 章考点、代码示例、易错点、速查表">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="R 冲刺">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>知识库 · R 语言期末冲刺</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+try {
+  var _t = JSON.parse(localStorage.getItem('rr.theme'));
+  if (!_t) _t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', _t);
+} catch (e) {}
+</script>
+</head>
+<body data-page="knowledge">
+<div id="app-header"></div>
+
+<div class="container" id="kb-head">
+  <div class="plan-head" style="margin-bottom:12px">
+    <div>
+      <h1>📚 知识库</h1>
+      <p>按章节整理的考点、代码示例、易错点与速查表。每节可点「标记已学」，进度自动保存在本机。</p>
+    </div>
+    <a class="btn btn-primary" href="quiz.html">✍️ 去刷题</a>
+  </div>
+  <div class="card card-pad" id="kb-overview" style="margin-bottom:8px"></div>
+</div>
+
+<div class="kb-mobile-toc" id="kb-mobile-toc"><div class="scroll" id="kb-mobile-toc-inner"></div></div>
+
+<div class="container">
+  <div class="kb-layout">
+    <aside class="kb-side" id="kb-side"></aside>
+    <article id="kb-content">
+<section class="chapter" id="ch1" data-chapter="1">
+  <header class="chapter-head">
+    <div class="chapter-kicker">第 1 章 · 基础</div>
+    <h2>R 语言介绍</h2>
+    <p class="chapter-lead">本章是「送分题」集中区：按试卷结构（选择 10×3 分、填空 10×3 分、简答 5+15 分、编程 20 分），5 套卷里第 1 章稳定贡献 2 道选择 + 1～2 道填空，约 9～12 分；简答和编程题不会单独考它，但每一段代码都从本章的赋值写起。考的全是赋值、整除取余、逻辑值、路径写法和包装载这类一句话知识点，目标是把这些小分 10 分钟内全部拿满。</p>
+    <div class="chapter-meta">
+      <span class="meta-pill">预计 90 分钟</span>
+      <span class="meta-pill">考点：赋值、整除取余、逻辑值、路径、包的安装与加载</span>
+    </div>
+  </header>
+
+  <div class="kb-section" id="ch1-1" data-sec="ch1-1">
+    <h3>1.1 R 是什么：先装什么、从哪装</h3>
+    <p>R 是一门<strong>自由、免费、开源</strong>的数据分析／统计计算语言，同时也是一个运行环境。它的前身是贝尔实验室 20 世纪 70 年代的 S 语言，1995 年由奥克兰大学的 Ross Ihaka 和 Robert Gentleman 开发。选择／填空若问「R 的前身是谁」「R 是否免费」「R 主要用来做什么」，答案都在这一句里。</p>
+    <p>装 R 要去 <strong>CRAN</strong>（The Comprehensive R Archive Network，综合性 R 软件档案网络），它是 R 的官方仓库，有 2 万多个扩展包，也提供 Windows／macOS／Linux 安装程序。国内直连主站慢，就用<strong>镜像</strong>：清华、中科大等高校把 CRAN 完整复制一份放在国内服务器上，下载更快、更稳定。</p>
+    <p><strong>RStudio</strong> 是 R 的 IDE（集成开发环境），只是「外壳」，本身不带 R——<em>不装 R 就不能启动 RStudio</em>。平时在 RStudio 里新建<strong>脚本</strong>（.R 文件）写多行代码，再整段运行；控制台（Console）适合试一句算一句。</p>
+    <p>R 的主要功能可以记成四组：<strong>数据处理、统计分析、仿真模拟、科学运算与图形处理</strong>；应用领域很广，统计、计量经济、生物、教育、心理学都会用。考「下列关于 R 的说法正确的是」时，凡是「R 是免费开源的统计计算语言、有强大社区和帮助系统」都是对的，「R 是编译型语言」「R 只能做画图」这类是错的。</p>
+    <p>装好之后的第一个命令就是在控制台里当计算器用：</p>
+    <pre class="code"><code>1 + 1
+3 * 4 + 1</code></pre>
+    <div class="out">输出：[1] 2；[1] 13</div>
+    <div class="tip"><b>记忆口诀</b> R 是发动机，RStudio 是驾驶室：没有发动机，驾驶室动不了。</div>
+    <div class="warn"><b>易错点</b> 只装 RStudio 不装 R 会提示找不到 R；顺序必须是「先装 R，再装 RStudio」。另外控制台里敲的东西关掉就没了，作业代码一定写进脚本保存。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-2" data-sec="ch1-2">
+    <h3>1.2 赋值与对象命名</h3>
+    <p>R 里<strong>所有东西都是对象</strong>（向量、列表、函数、环境等），变量就是给对象起的名字，赋值就是「把右边的值放进左边的名字里」。三种赋值号都要认识：</p>
+    <ul>
+      <li><code>&lt;-</code>：把右边的值赋给左边，最推荐、最常用；</li>
+      <li><code>=</code>：也能赋值，但和判等容易混，正式代码建议用 <code>&lt;-</code>；</li>
+      <li><code>-&gt;</code>：反向，把左边的值赋给右边，<code>5 -&gt; z</code> 等于 <code>z &lt;- 5</code>。</li>
+    </ul>
+    <pre class="code"><code>x &lt;- 10      # 箭头：右边给左边
+y = 3        # 等号：也能赋值
+5 -&gt; z       # 反向箭头：左边给右边
+x; y; z</code></pre>
+    <div class="out">输出：[1] 10；[1] 3；[1] 5</div>
+    <p>变量命名有硬规则，考试常拿错名字当选项：只能用<strong>英文字母、数字、下划线 <code>_</code>、点号 <code>.</code></strong>；不能有 <code>-</code> 或空格；不能以数字开头；以点开头时后面也不能紧跟数字（<code>.2fz</code> 是错的）；<strong>区分大小写</strong>，<code>x</code> 和 <code>X</code> 是两个变量。</p>
+    <p>当前环境里有哪些对象，用 <code>ls()</code> 看；要删就用 <code>rm()</code>：</p>
+    <pre class="code"><code>ls()          # 列出环境里的对象
+rm(y)         # 删除对象 y
+ls()
+rm(list = ls())   # 一键清空环境</code></pre>
+    <div class="out">输出：[1] "x" "y" "z"；删除 y 后再 ls() 得到 [1] "x" "z"</div>
+    <div class="warn"><b>易错点</b> 判等用两个等号：<code>x == 3</code> 是「x 等于 3 吗」，<code>x = 3</code> 是「把 3 赋给 x」。试卷里「下列语句能正确把数值 3 赋给 x 的是」选项常把 <code>3 = x</code>、<code>x -&gt; 3</code>、<code>x == 3</code> 混进来，只有 <code>x &lt;- 3</code> 对。</div>
+    <div class="tip"><b>小技巧</b> RStudio 里按 <code>Alt</code> + <code>-</code> 会自动打出 <code>&lt;-</code>，比手敲两个键快。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-3" data-sec="ch1-3">
+    <h3>1.3 常见算术运算</h3>
+    <p>R 的算术运算和计算器一致：加 <code>+</code>、减 <code>-</code>、乘 <code>*</code>、除 <code>/</code>、幂 <code>^</code>；另外两个是 R 的特色，也是填空高频点：<strong>整除 <code>%/%</code></strong> 只留商的整数部分，<strong>取余 <code>%%</code></strong> 只留余数。</p>
+    <pre class="code"><code>10 + 3       # 13
+10 - 3       # 7
+10 * 3       # 30
+10 / 3       # 3.333333
+10 %/% 3     # 3   整除：只取整数商
+10 %% 3      # 1   取余
+10 ^ 3       # 1000</code></pre>
+    <div class="out">输出：13、7、30、3.333333、3、1、1000</div>
+    <p>组合数与阶乘用现成函数：<code>choose(n, k)</code> 求组合数，<code>factorial(n)</code> 求阶乘；排列数 = 先组合再乘全排列。</p>
+    <pre class="code"><code>choose(10, 3)                  # 120
+factorial(5)                   # 120
+choose(5, 2) * factorial(2)    # 20  排列数</code></pre>
+    <div class="out">输出：120、120、20</div>
+    <table class="kb-table">
+      <thead><tr><th>运算符</th><th>含义</th><th>例子</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td><code>+ - * /</code></td><td>四则运算</td><td><code>10 / 3</code></td><td>3.333333</td></tr>
+        <tr><td><code>^</code></td><td>幂</td><td><code>10 ^ 3</code></td><td>1000</td></tr>
+        <tr><td><code>%/%</code></td><td>整除（整数商）</td><td><code>10 %/% 3</code></td><td>3</td></tr>
+        <tr><td><code>%%</code></td><td>取余（余数）</td><td><code>10 %% 3</code></td><td>1</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><b>易错点</b> 三个「除法」别混：<code>10 / 3</code> 是小数商 3.333333，<code>10 %/% 3</code> 是整数商 3，<code>10 %% 3</code> 是余数 1。填空题经常三个一起考。</div>
+    <div class="warn"><b>易错点</b> 优先级：<code>^</code> 高于 <code>* /</code>，<code>* /</code> 高于 <code>+ -</code>；负号别乱放，<code>-3^2</code> 等于 <code>-(3^2)</code> 即 -9，想平方负数要写 <code>(-3)^2</code> 才得 9。</div>
+    <div class="tip"><b>记忆口诀</b> 整除取余是一对：「先整除得商 3，再 10 - 3*3 得余 1」。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-4" data-sec="ch1-4">
+    <h3>1.4 比较运算与逻辑判断</h3>
+    <p>比较运算得到<strong>逻辑值</strong> <code>TRUE</code>／<code>FALSE</code>：等于 <code>==</code>、不等于 <code>!=</code>、大于 <code>&gt;</code>、小于 <code>&lt;</code>、大于等于 <code>&gt;=</code>、小于等于 <code>&lt;=</code>。逻辑运算三个：且 <code>&amp;</code>、或 <code>|</code>、非 <code>!</code>。</p>
+    <pre class="code"><code>10 &gt; 3              # TRUE
+10 == 3             # FALSE
+10 != 3             # TRUE
+10 &gt;= 10            # TRUE
+(10 &gt; 3) &amp; (10 != 3)         # TRUE   且
+(10 &lt; 3) | (10 == 10)        # TRUE   或
+!(10 &gt; 3)                    # FALSE  非</code></pre>
+    <div class="out">输出：TRUE、FALSE、TRUE、TRUE、TRUE、TRUE、FALSE</div>
+    <p>关键一点：<strong>TRUE 就是 1，FALSE 就是 0</strong>，逻辑值可以直接参与算术，这是第 5 章「逻辑重编码」的基础，也是选择题的常客。</p>
+    <pre class="code"><code>TRUE + TRUE                  # 2
+c(TRUE, FALSE) + 1           # 2 1
+(8 %% 3 == 2) + (4 &gt; 9)      # 1</code></pre>
+    <div class="out">输出：2；2 1；1（前一个条件为真记 1，后一个为假记 0，1 + 0 = 1）</div>
+    <table class="kb-table">
+      <thead><tr><th>符号</th><th>含义</th><th>符号</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td><code>==</code></td><td>判断是否相等</td><td><code>&amp;</code></td><td>且（两个都真才真）</td></tr>
+        <tr><td><code>!=</code></td><td>判断是否不等</td><td><code>|</code></td><td>或（有一个真就真）</td></tr>
+        <tr><td><code>&gt; &lt; &gt;= &lt;=</code></td><td>大小比较</td><td><code>!</code></td><td>非（真假颠倒）</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><b>易错点</b> 判断相等必须写两个等号 <code>==</code>；单个 <code>=</code> 是赋值。写 <code>if (x = 3)</code> 会直接报错。</div>
+    <div class="warn"><b>易错点</b> 全部符号必须是英文半角，写全角 <code>＝</code>、<code>＞</code>、<code>（</code> 会报 <code>unexpected input</code>，这是上机最常踩的坑。</div>
+    <div class="tip"><b>技巧</b> <code>&amp;</code> 和 <code>|</code> 是逐元素运算：<code>c(TRUE, FALSE) &amp; c(TRUE, TRUE)</code> 得 <code>TRUE FALSE</code>，而不是一个总结果；判断整段是否「全为真」要用 <code>all()</code>。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-5" data-sec="ch1-5">
+    <h3>1.5 分行写作与工作路径</h3>
+    <p>R 没有语句结束符（不像 C 用分号收尾），所以有两种排版需求：<strong>一行写多个表达式</strong>用英文分号 <code>;</code> 隔开；<strong>一个表达式写多行</strong>时，要断在「逗号或 <code>+ - * /</code> 这些运算符之后」，R 才知道「话没说完，下一行接着算」。</p>
+    <pre class="code"><code>x &lt;- 3; y &lt;- 2.5; z &lt;- 3.5    # 一行多个表达式，用 ; 分隔
+total &lt;- 5 + 8 +
+  9 + 10                      # 断在 + 之后，R 会接着算
+total</code></pre>
+    <div class="out">输出：[1] 32</div>
+    <p>工作路径就是 R 的「默认文件夹」：读文件、写文件默认都从这里找。查看用 <code>getwd()</code>，设置用 <code>setwd()</code>，路径<strong>必须加引号</strong>，反斜杠要么写成正斜杠，要么写两次。</p>
+    <pre class="code"><code>getwd()               # 查看当前工作目录
+setwd("D:/rcode")     # 设置工作目录
+getwd()
+setwd("D:\\rcode")    # 等价写法：反斜杠写两次</code></pre>
+    <div class="out">输出：[1] "C:/Users/Lenovo/Documents"；设置后 [1] "D:/rcode"（每台机器路径不同，看自己的）</div>
+    <div class="warn"><b>易错点</b> <code>setwd("D:\rcode")</code> 是错的：R 里 <code>\r</code> 会被当成回车符，路径变成 <code>D:code</code>。正确写法只有两种：<code>"D:/rcode"</code> 或 <code>"D:\\rcode"</code>。</div>
+    <div class="warn"><b>易错点</b> 断行位置：不要断在变量名、数字或赋值号左边。断在 <code>+</code> 之后可以，断在 <code>5</code> 与 <code>+ 3</code> 之间就会被当成两条语句。</div>
+    <div class="tip"><b>技巧</b> 第 4 章 <code>read.csv("d.csv")</code> 报「找不到文件」，九成是工作路径不对，先 <code>getwd()</code> 看一眼。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-6" data-sec="ch1-6">
+    <h3>1.6 帮助系统：不会就查</h3>
+    <p>写作业、上机时不会就查帮助，但你要知道查哪个：<code>help(函数名)</code> 与 <code>?函数名</code> 等价，打开某个函数的帮助页；<code>??关键词</code> 是<strong>搜索</strong>，把帮助里含这个词的都列出来；<code>apropos("片段")</code> 列出名字里含该片段的函数；<code>demo()</code> 看演示，<code>example(函数名)</code> 直接跑范例。笔试不让查，但选择／填空会考这些函数各管什么。</p>
+    <pre class="code"><code>help(sin)          # 等价于 ?sin
+?plot              # 查 plot 的帮助
+??log              # 搜索：所有和 log 有关的帮助
+apropos("norm")    # 名字里含 norm 的函数
+example(glm)       # 运行 glm 的范例代码
+demo(graphics)     # 图形演示
+?car::Anova        # 查 car 包里的 Anova 函数</code></pre>
+    <div class="out">apropos("norm") 输出：[1] "dlnorm" "dnorm" "plnorm" "pnorm" "qlnorm" "qnorm" "qqnorm" "rlnorm" "rnorm"</div>
+    <p>d／p／q／r 是同一分布的四件套，考试用 <code>rnorm</code> 举例最多：</p>
+    <table class="kb-table">
+      <thead><tr><th>前缀</th><th>英文</th><th>作用</th><th>例子</th></tr></thead>
+      <tbody>
+        <tr><td><code>d</code></td><td>density</td><td>密度：给定取值，返回密度高度</td><td><code>dnorm(170, mean = 170, sd = 6)</code> 得 0.0665</td></tr>
+        <tr><td><code>p</code></td><td>probability</td><td>累积概率：P(X ≤ x)</td><td><code>pnorm(170, mean = 170, sd = 6)</code> 得 0.5</td></tr>
+        <tr><td><code>q</code></td><td>quantile</td><td>分位数：给定概率，返回分位点</td><td><code>qnorm(0.975, mean = 170, sd = 6)</code> 得 181.76</td></tr>
+        <tr><td><code>r</code></td><td>random</td><td>随机：给定个数，抽随机样本</td><td><code>rnorm(5, mean = 170, sd = 6)</code> 得 5 个随机数</td></tr>
+      </tbody>
+    </table>
+    <p><code>rnorm</code> 三个参数：<code>n</code> 生成个数（必填）、<code>mean</code> 均值（默认 0）、<code>sd</code> 标准差（默认 1）。随机数想每次一样，先写 <code>set.seed(2026)</code> 固定随机种子。</p>
+    <pre class="code"><code>set.seed(2026)                    # 固定种子，结果可复现
+z &lt;- rnorm(100, mean = 170, sd = 6)
+mean(z); sd(z)                    # 样本均值、样本标准差
+hist(z)                           # 画直方图</code></pre>
+    <div class="out">输出：mean(z) 与 sd(z) 各一个数，应当接近 170 与 6（会有抽样误差）；hist(z) 弹出直方图</div>
+    <div class="warn"><b>易错点</b> <code>sd</code> 是标准差，不是方差。想给方差 36 的正态分布，要写 <code>sd = 6</code>，不是 <code>sd = 36</code>。</div>
+    <div class="warn"><b>易错点</b> <code>?</code> 查一个确定函数，<code>??</code> 是模糊搜索；<code>??rnorm</code> 帮你找到函数，但看不到参数详情。</div>
+    <div class="tip"><b>记忆口诀</b> d 密度、p 概率、q 分位、r 随机，四个前缀按字母排就是一套完整分布工具。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-7" data-sec="ch1-7">
+    <h3>1.7 R 包：安装 ≠ 加载</h3>
+    <p>包（package）是别人写好的函数集合。R 自带 base、stats 等基础包，扩展包要自己装：<strong>装是装到本机磁盘，加载是把包调进当前会话</strong>，两件事完全不同。查看本机有哪些可用包用 <code>.packages(all.available = TRUE)</code>。</p>
+    <pre class="code"><code>.packages(all.available = TRUE)   # 查看所有可用包（输出很长）
+install.packages("ncvreg")        # 安装：只需做一次，要联网
+library("ncvreg")                 # 加载：每次开 R 都要重新执行
+require("ncvreg")                 # 作用和 library() 相同</code></pre>
+    <div class="out">输出：.packages 返回一长串包名字符向量，如 "base"、"boot"、"car"；install.packages 从 CRAN 下载并安装；library 加载成功时无输出</div>
+    <div class="warn"><b>易错点</b> 函数名有 s：是 <code>install.packages</code>（packages 复数），写成 <code>install.package</code> 会直接报「没有这个函数」。这是 5 套卷里出现过的原题。</div>
+    <div class="warn"><b>易错点</b> 一个包还没装，直接 <code>library("pkg")</code> 一定报错，正确顺序是「先 install.packages 装，再 library 加载」；反过来装完不加载，函数照样用不了。</div>
+    <div class="tip"><b>记忆口诀</b> 「装一次，加载每次」；再配一句「install 装机器，library 装会话」。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-8" data-sec="ch1-8">
+    <h3>本章速查表</h3>
+    <table class="kb-table">
+      <thead><tr><th>写法</th><th>作用</th><th>结果／说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>x &lt;- 3</code></td><td>赋值（推荐）</td><td>x 变成 3</td></tr>
+        <tr><td><code>3 -&gt; x</code></td><td>反向赋值</td><td>x 变成 3</td></tr>
+        <tr><td><code>x == 3</code></td><td>判断是否相等</td><td>TRUE 或 FALSE</td></tr>
+        <tr><td><code>10 %/% 3</code></td><td>整除</td><td>3</td></tr>
+        <tr><td><code>10 %% 3</code></td><td>取余</td><td>1</td></tr>
+        <tr><td><code>10 / 3</code></td><td>普通除法</td><td>3.333333</td></tr>
+        <tr><td><code>10 ^ 3</code></td><td>幂</td><td>1000</td></tr>
+        <tr><td><code>choose(10, 3)</code></td><td>组合数 C(10,3)</td><td>120</td></tr>
+        <tr><td><code>factorial(5)</code></td><td>阶乘</td><td>120</td></tr>
+        <tr><td><code>(8 %% 3 == 2) + (4 &gt; 9)</code></td><td>逻辑值当数字算</td><td>1（TRUE 记 1，FALSE 记 0）</td></tr>
+        <tr><td><code>c(TRUE, FALSE) + 1</code></td><td>逻辑向量加 1</td><td>2 1</td></tr>
+        <tr><td><code>getwd()</code></td><td>查看当前工作目录</td><td>一个路径字符串</td></tr>
+        <tr><td><code>setwd("D:/rcode")</code></td><td>设置工作目录</td><td>路径要引号，反斜杠写两次</td></tr>
+        <tr><td><code>ls()</code> / <code>rm(y)</code></td><td>列出对象／删除对象</td><td><code>rm(list = ls())</code> 清空</td></tr>
+        <tr><td><code>help(sin)</code>、<code>?plot</code></td><td>查某个函数</td><td>打开帮助页</td></tr>
+        <tr><td><code>??log</code></td><td>搜索帮助</td><td>列出所有相关条目</td></tr>
+        <tr><td><code>apropos("norm")</code></td><td>按名字片段找函数</td><td>dnorm、pnorm、qnorm、rnorm 等</td></tr>
+        <tr><td><code>install.packages("pkg")</code></td><td>安装包（一次）</td><td>要联网，注意 packages 的 s</td></tr>
+        <tr><td><code>library("pkg")</code></td><td>加载包（每次）</td><td>不加载则函数不可用</td></tr>
+        <tr><td><code>.packages(all.available = TRUE)</code></td><td>查看可用包</td><td>长字符串向量</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="kb-section" id="ch1-9" data-sec="ch1-9">
+    <h3>自测清单</h3>
+    <p>逐条打勾，能全部说清就可以进第 2 章。</p>
+    <ul>
+      <li>我能说出 R 的前身、创始人，以及 CRAN、镜像、RStudio 分别是什么。</li>
+      <li>我能解释「必须先装 R 才能用 RStudio」。我知道 <code>&lt;-</code>、<code>=</code>、<code>-&gt;</code> 三种赋值号的写法与区别。</li>
+      <li>我能默写 <code>10 %/% 3</code>、<code>10 %% 3</code>、<code>10 / 3</code>、<code>10 ^ 3</code> 四个结果（3、1、3.333333、1000）。</li>
+      <li>我知道 <code>choose(10, 3)</code> 是组合数、<code>factorial(5)</code> 是阶乘，结果都是 120。</li>
+      <li>我能判断 <code>10 &gt; 3</code>、<code>10 == 3</code>、<code>!(10 &gt; 3)</code>、<code>(8 %% 3 == 2) + (4 &gt; 9)</code> 的结果。</li>
+      <li>我知道 TRUE 当 1、FALSE 当 0，能算出 <code>c(TRUE, FALSE) + 1</code> 得 2 1。</li>
+      <li>我能写出把多个表达式放一行、把一个长表达式分多行的正确写法。</li>
+      <li>我能用 <code>getwd()</code>／<code>setwd()</code> 操作路径，并说出 <code>"D:\\rcode"</code> 为什么要写两个反斜杠。</li>
+      <li>我能用 <code>?</code>、<code>??</code>、<code>apropos()</code> 找到需要的函数，知道 <code>rnorm</code> 的 n／mean／sd 三个参数。</li>
+      <li>我能说清 <code>install.packages()</code> 与 <code>library()</code> 的分工，并指出题目里少了 s、漏了加载的错误。</li>
+    </ul>
+    <div class="tip"><b>一句话总结</b> 第 1 章全是「记了就会、混了就错」的小点：赋值与判等、整除与取余、逻辑值当数字、路径的引号与斜杠、装包与加载。</div>
+  </div>
+</section>
+
+<section class="chapter" id="ch2" data-chapter="2">
+  <header class="chapter-head">
+    <div class="chapter-kicker">第 2 章 · 核心</div>
+    <h2>R 变量</h2>
+    <p class="chapter-lead">本章是整份试卷的「分值黑洞」：5 套卷里每套都有 3～4 道选择/填空来自这里（约 9～12 分），第 2 套、第 5 套的 15 分简答题和 20 分编程题也要靠本章的向量、因子、日期打底。重点是「下标、循环补齐、sort/order/rank、矩阵按列填充、<code>*</code> 与 <code>%*%</code>、数据框三法访问、merge 三种 all、<code>[[ ]]</code> 与 <code>[</code>、as.Date/format/seq」这八组。</p>
+    <div class="chapter-meta">
+      <span class="meta-pill">预计 180 分钟</span>
+      <span class="meta-pill">考点：向量下标与循环补齐、因子、order/rank/which、矩阵、数据框与 merge、列表、日期</span>
+    </div>
+  </header>
+
+  <div class="kb-section" id="ch2-1" data-sec="ch2-1">
+    <h3>2.1 向量：R 里最小的数据单位</h3>
+    <p>R 里<strong>连一个数字都是向量</strong>（长度 1 的向量）。向量就是「一排同类型的数据」，类型只有三种：数值型 numeric（含整数 integer）、字符型 character、逻辑型 logical。考试第一步往往就是「造一个向量」，所以四种造法必须背下来。</p>
+    <ul>
+      <li><code>c()</code> 连接函数（concatenation）：把给出的元素连成一个向量，可以混搭其他向量；</li>
+      <li><code>:</code> 冒号：生成步长固定为 1 的等差数列，可增可减、可以是小数；</li>
+      <li><code>seq()</code> 序列函数：<code>seq(起点, 终点, by = 步长)</code> 或 <code>seq(起点, 终点, length = 个数)</code>；</li>
+      <li><code>rep()</code> 重复函数：<code>times</code> 整轮重复、<code>each</code> 每个元素重复、<code>length</code> 指定总长度；</li>
+      <li><code>paste()</code> 拼接字符串，<code>sep</code> 控制中间的分隔符。</li>
+    </ul>
+    <pre class="code"><code>c(1, 2, 3)            # 1 2 3
+c(1:4, 7, 8)          # 1 2 3 4 7 8
+1:5                   # 1 2 3 4 5
+1.5:4                 # 1.5 2.5 3.5
+-1:-4                 # -1 -2 -3 -4
+-1:4                  # -1 0 1 2 3 4
+seq(2, 10, by = 2)    # 2 4 6 8 10
+seq(2, 9, by = 2)     # 2 4 6 8
+seq(1, 5, length = 4) # 1.000000 2.333333 3.666667 5.000000
+seq(1, 2.2, by = 0.5) # 1.0 1.5 2.0</code></pre>
+    <div class="out">输出：1 2 3；1 2 3 4 7 8；1 2 3 4 5；1.5 2.5 3.5；-1 -2 -3 -4；-1 0 1 2 3 4；2 4 6 8 10；2 4 6 8；四个等距点；1.0 1.5 2.0（到 2.5 就超过终点了，不再生成）</div>
+    <pre class="code"><code>rep(c("A", "B"), times = 3)          # "A" "B" "A" "B" "A" "B"  整轮重复
+rep(c("A", "B"), each = 2)           # "A" "A" "B" "B"          逐个重复
+rep(1:3, each = 2, length = 5)       # 1 1 2 2 3                先重复再截断
+rep(1:4, each = 2, length = 12)      # 1 1 2 2 3 3 4 4 1 1 2 2  不够就从头循环补齐
+paste("X", 1:4, sep = "")            # "X1" "X2" "X3" "X4"
+paste("X", 1:4, sep = "_")           # "X_1" "X_2" "X_3" "X_4"
+c(first = 3, second = 4, third = 5)  # 带名字的向量</code></pre>
+    <div class="out">输出：A B A B A B；A A B B；1 1 2 2 3；1 1 2 2 3 3 4 4 1 1 2 2；X1 X2 X3 X4；X_1 X_2 X_3 X_4；三个元素分别命名为 first、second、third，值 3 4 5</div>
+    <p>向量只能装同一种类型，<strong>混着写会被强制统一</strong>（逻辑值 → 数值 → 字符，往「更宽」的方向转）。另外四个特殊值要认得：</p>
+    <pre class="code"><code>c(1, "123", 3)          # 全变成字符："1" "123" "3"
+class(1:3)              # "integer"
+as.numeric("123")       # 123  字符转数值
+as.character(3.5)       # "3.5"
+is.na(c(1, NA, 3))      # FALSE  TRUE FALSE
+1 / 0                   # Inf
+-1 / 0                  # -Inf
+0 / 0                   # NaN
+sqrt(-2)                # NaN（附警告 NaNs produced）
+sum(c(1, NA, 3))              # NA
+sum(c(1, NA, 3), na.rm = TRUE) # 4</code></pre>
+    <div class="out">输出：字符向量；"integer"；123；"3.5"；FALSE TRUE FALSE；Inf；-Inf；NaN；NaN；NA；4</div>
+    <table class="kb-table">
+      <thead><tr><th>特殊值</th><th>含义</th><th>典型来源</th></tr></thead>
+      <tbody>
+        <tr><td><code>Inf</code> / <code>-Inf</code></td><td>正／负无穷</td><td><code>1 / 0</code>、<code>-1 / 0</code></td></tr>
+        <tr><td><code>NaN</code></td><td>Not a Number，结果不确定</td><td><code>0 / 0</code>、<code>sqrt(-2)</code></td></tr>
+        <tr><td><code>NA</code></td><td>Not Available，缺失值</td><td>数据缺失、越界访问 <code>x[6]</code></td></tr>
+        <tr><td><code>NULL</code></td><td>空集，长度 0</td><td><code>NULL</code>、空参数</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><b>易错点</b> <code>c(1, "123", 3)</code> 不会报错，而是整体变成字符型 <code>"1" "123" "3"</code>；变成字符后再做算术会报错（<code>"1" * 2</code> 报 non-numeric argument），必须先 <code>as.numeric()</code>。</div>
+    <div class="warn"><b>易错点</b> <code>each</code> 和 <code>times</code> 别记反：<code>rep(c("A","B"), each = 2)</code> 是 A A B B，<code>times = 2</code> 才是 A B A B。同时给 <code>times</code> 和 <code>length</code> 时，先重复再截断／循环补到指定长度。</div>
+    <div class="warn"><b>易错点</b> <code>seq(1, 5, length = 4)</code> 是「4 个等距点」，步长 4/3，不是步长 4；<code>seq(2, 9, by = 2)</code> 到 8 就停，不会凑到 9。</div>
+    <div class="tip"><b>记忆口诀</b> times 整轮转、each 每个站、length 说了算；冒号步长永远是 1。</div>
+  </div>
+
+  <div class="kb-section" id="ch2-2" data-sec="ch2-2">
+    <h3>2.2 向量的访问：下标从 1 开始</h3>
+    <p>这是 R 和 C／Python 最大的不同：<strong>R 的下标从 1 开始</strong>，没有第 0 个元素。中括号里可以放正数、负数、名称、逻辑值，各有一套规则。</p>
+    <ul>
+      <li><code>x[i]</code>：取第 i 个元素；</li>
+      <li><code>x[c(1, 3)]</code>：按下标向量取多个；</li>
+      <li><code>x[-2]</code>：<strong>负号表示「去掉」</strong>，取除第 2 个以外的全部；</li>
+      <li><code>x["名字"]</code>：命名向量按名字取；</li>
+      <li><code>x[逻辑判断]</code>：取出判断为 TRUE 的那些元素。</li>
+    </ul>
+    <pre class="code"><code>x &lt;- c(10, 20, 30, 40, 50)
+x[2]                 # 20
+x[c(1, 3)]           # 10 30
+x[-2]                # 10 30 40 50   去掉第 2 个
+x[6]                 # NA            越界不报错
+x[c(TRUE, FALSE, TRUE, FALSE, TRUE)]   # 10 30 50
+x[x &gt; 25]            # 30 40 50
+x[which(x &gt; 25)]     # 30 40 50</code></pre>
+    <div class="out">输出：20；10 30；10 30 40 50；NA；10 30 50；30 40 50；30 40 50</div>
+    <pre class="code"><code>y &lt;- c(first = 3, second = 4, third = 5)
+y["second"]          # 4
+names(y)             # "first" "second" "third"</code></pre>
+    <div class="out">输出：4；三个名字</div>
+    <p>含 NA 时，逻辑下标和 <code>which()</code> 会给出<strong>不同长度</strong>的结果，这是简答题爱问的细节：</p>
+    <pre class="code"><code>z &lt;- c(2, 5, NA, 7)
+z[z &gt; 3]             # 5 NA 7   逻辑下标把 NA 那个位置也取出来了
+z[which(z &gt; 3)]      # 5 7      which 只给 TRUE 的位置</code></pre>
+    <div class="out">输出：5 NA 7；5 7（前者长度 3，后者长度 2）</div>
+    <div class="warn"><b>易错点</b> 下标从 1 开始：<code>x[0]</code> 得到的是长度 0 的空向量，不是第一个元素，考试常拿「<code>x[0]</code> 取第一个」当错误选项。</div>
+    <div class="warn"><b>易错点</b> 越界不报错，只给 NA；但 NA 会「传染」——<code>sum(x)</code>、<code>mean(x)</code> 的结果都会变成 NA，要加 <code>na.rm = TRUE</code> 才跳过缺失值。</div>
+    <div class="warn"><b>易错点</b> 只写负下标才是「删」，<code>x[-1]</code> 是去掉第一个；<code>x[-c(1, 3)]</code> 是同时去掉第 1、3 个。</div>
+    <div class="tip"><b>记忆口诀</b> 正数取、负数删、名字按名找、逻辑筛一遍；含 NA 优先用 <code>which()</code>。</div>
+  </div>
+
+  <div class="kb-section" id="ch2-3" data-sec="ch2-3">
+    <h3>2.3 向量的运算：逐元素与循环补齐</h3>
+    <p>R 的算术运算是<strong>逐元素</strong>的：<code>+ - * / ^</code> 都作用在对应位置上，两个向量长度相同就一对一算，一个数与向量算就把这个数「发」给每个元素。R 里不需要为了「每个元素都加 1」写循环。</p>
+    <pre class="code"><code>a &lt;- c(1, 2, 3); b &lt;- c(4, 6, 9)
+a + b        # 5 8 12
+a - b        # -3 -4 -6
+a * b        # 4 12 27
+a / b        # 0.25 0.3333333 0.3333333
+a ^ b        # 1 64 19683
+a + 1        # 2 3 4
+a == b       # FALSE FALSE FALSE
+a &gt; b        # FALSE FALSE FALSE</code></pre>
+    <div class="out">输出依次：5 8 12；-3 -4 -6；4 12 27；0.25 0.3333333 0.3333333；1 64 19683；2 3 4；FALSE FALSE FALSE；FALSE FALSE FALSE</div>
+    <p>两个向量长度不一样时，R 会把短的<strong>从头再来一遍</strong>（循环补齐 / recycling），长度不整除只给警告、照样算完：</p>
+    <pre class="code"><code>c(1, 2, 3) + c(4, 5)        # 5 7 7      （5 补成 4 5 4）
+c(1, 2, 3, 4) + c(1, 2)     # 2 4 4 6
+c(1, 2, 3) + 10             # 11 12 13</code></pre>
+    <div class="out">输出：5 7 7；2 4 4 6；11 12 13。第一句会附警告 longer object length is not a multiple of shorter object length（3 不是 2 的整数倍）；第二句长度整除，不警告</div>
+    <p>集合运算与统计函数也是考试常见的小题：</p>
+    <pre class="code"><code>x &lt;- c(1, 2, 3, 5); y &lt;- c(2, 3, 4)
+union(x, y)            # 1 2 3 5 4   并集（自动去重）
+intersect(x, y)        # 2 3         交集
+setdiff(x, y)          # 1 5         在 x 不在 y
+setdiff(y, x)          # 4
+unique(c(1, 2, 2, 3))  # 1 2 3       去重
+1:5 %in% c(2, 4)       # FALSE TRUE FALSE TRUE FALSE</code></pre>
+    <div class="out">输出：1 2 3 5 4；2 3；1 5；4；1 2 3；FALSE TRUE FALSE TRUE FALSE</div>
+    <pre class="code"><code>v &lt;- c(1, 2, 3, 4)
+mean(v)                # 2.5
+sd(v)                  # 1.290994
+sum(v)                 # 10
+prod(v)                # 24
+range(v)               # 1 4
+min(v); max(v)         # 1; 4
+quantile(1:5)          # 0% 1  25% 2  50% 3  75% 4  100% 5
+set.seed(2026)
+sample(1:6, size = 3)                       # 不放回抽 3 个
+sample(c("H", "T"), size = 10, replace = TRUE)  # 有放回</code></pre>
+    <div class="out">输出：2.5；1.290994；10；24；1 4；1；4；五个分位数 1 2 3 4 5；后面两个是随机结果（固定种子后可复现），每次运行不同</div>
+    <div class="warn"><b>易错点</b> 长度不整除只是<strong>警告</strong>不是报错，题问「结果是什么」要照算：<code>c(1,2,3,4) + c(1,2)</code> 得 <code>2 4 4 6</code>，不是「报错」。</div>
+    <div class="warn"><b>易错点</b> <code>sample(x, size)</code> 默认 <code>replace = FALSE</code>（不放回），size 不能超过 <code>length(x)</code>，否则报错 cannot take a sample larger than the population；要抽更多必须加 <code>replace = TRUE</code>。</div>
+    <div class="warn"><b>易错点</b> 带 NA 的向量直接算统计量会得到 NA：<code>mean(c(1, 2, NA))</code> 是 NA，必须 <code>mean(c(1, 2, NA), na.rm = TRUE)</code> 才得 1.5。</div>
+    <div class="tip"><b>技巧</b> 逐元素是 R 的默认行为，「向量化」能省掉一整个 for 循环——编程题里能用向量运算就别写循环。</div>
+  </div>
+
+  <div class="kb-section" id="ch2-4" data-sec="ch2-4">
+    <h3>2.4 因子：给分类变量贴上标签</h3>
+    <p><strong>因子（factor）</strong>是专门装分类变量的特殊向量：底层存的是整数编号（1、2、3……），上面贴着标签，这些标签叫<strong>水平（levels）</strong>。比如「男／女」「优／良／中／差」。因子在建模、分组、画图时比普通字符向量更好用，所以统计课会专门讲。</p>
+    <ul>
+      <li><code>factor(x)</code> / <code>as.factor(x)</code>：把字符向量转成因子；</li>
+      <li><code>levels(x)</code>：查看水平；也可以用 <code>levels(x) &lt;- c(...)</code> 改名；</li>
+      <li><code>factor(x, levels = c(...))</code>：强制指定水平的顺序；</li>
+      <li><code>ordered(x, levels = c(...))</code>：建<strong>有序因子</strong>，只有它才能用 <code>&gt; &lt; &gt;=</code> 比较大小。</li>
+    </ul>
+    <pre class="code"><code>x &lt;- c("Yes", "No", "No", "Yes", "Yes")
+factor(x)
+levels(factor(x))                       # 默认按字母顺序："No" "Yes"
+f1 &lt;- factor(x, levels = c("Yes", "No"))
+levels(f1)                              # "Yes" "No"  按指定顺序
+levels(f1) &lt;- c("是", "否")             # 改水平名
+f1</code></pre>
+    <div class="out">输出：因子打印为 Yes No No Yes Yes，Levels: No Yes；默认水平是 "No" "Yes"；指定后是 "Yes" "No"；改名后打印 是 否 否 是 是，Levels: 是 否</div>
+    <p>有序因子才可以用不等号比较，比较的是<strong>水平的顺序</strong>：</p>
+    <pre class="code"><code>grade &lt;- c("B", "F", "A", "C", "A", "C", "B", "A", "F", "D")
+g &lt;- ordered(grade, levels = c("F", "E", "D", "C", "B", "A"))
+g &gt;= "B"
+which(g &gt;= "B")</code></pre>
+    <div class="out">输出：TRUE FALSE TRUE FALSE TRUE FALSE TRUE TRUE FALSE FALSE；which 得到 1 3 5 7 8（第 1、3、5、7、8 个的等级不低于 B）</div>
+    <pre class="code"><code># 考试原题：改完水平名再筛
+x2 &lt;- c("a", "b", "a", "b", "c")
+f2 &lt;- factor(x2)
+levels(f2) &lt;- c("A", "B", "C")
+which(f2 %in% c("A", "B"))      # 1 2 3 4</code></pre>
+    <div class="out">输出：1 2 3 4（第 5 个已经是 "C"，不在 A、B 里）</div>
+    <div class="warn"><b>易错点</b> 默认水平是<strong>按字母顺序</strong>排的，不是按出现顺序：<code>factor(c("B","A","C","A","B"))</code> 的 levels 是 "A" "B" "C"。想按自己的顺序必须写 <code>levels =</code>。</div>
+    <div class="warn"><b>易错点</b> 普通（无序）因子用 <code>&gt;=</code> 比大小会警告 <code>'&gt;=' not meaningful for factors</code> 并返回 NA NA；要比大小必须先 <code>ordered()</code>。</div>
+    <div class="warn"><b>易错点</b> <code>levels(f) &lt;- c(...)</code> 是按<strong>当前水平的顺序</strong>对着替换的，新名字的个数必须和原水平一样多，个数不对会报错。</div>
+    <div class="tip"><b>记忆口诀</b> 有序因子的 levels 顺序就是大小顺序（从小到大写）；写反了，所有比较结果全反。</div>
+  </div>
+
+  <div class="kb-section" id="ch2-5" data-sec="ch2-5">
+    <h3>2.5 排序与 which 家族：sort、order、rank 别混</h3>
+    <p>三个函数都在「排序」，但返回的东西完全不同，这是本章最经典的选择题陷阱：</p>
+    <ul>
+      <li><code>sort(x)</code>：返回<strong>排好序的值</strong>；<code>rev(x)</code> 是把向量倒过来；</li>
+      <li><code>order(x)</code>：返回<strong>排序后这些元素在原向量中的位置（下标）</strong>；</li>
+      <li><code>rank(x)</code>：返回<strong>每个元素的名次</strong>（原来第 1 个元素排第几）；</li>
+      <li><code>which(条件)</code>：返回满足条件的<strong>全部位置</strong>；</li>
+      <li><code>which.max / which.min</code>：只返回<strong>第一个</strong>极值的位置；</li>
+      <li><code>which(x == max(x))</code>：返回<strong>全部</strong>极值的位置；</li>
+      <li><code>table(x)</code>：统计每个取值出现的频数。</li>
+    </ul>
+    <pre class="code"><code>m &lt;- c(3, 1, 2, 4, 0)
+sort(m)         # 0 1 2 3 4        排序后的值
+order(m)        # 5 2 3 1 4        原下标：最小的是第 5 个…
+rank(m)         # 4 2 3 5 1        原来第 1 个元素（3）排第 4 名
+rev(m)          # 0 4 2 1 3        倒过来
+m[order(m)]     # 0 1 2 3 4        用 order 取，等于 sort(m)</code></pre>
+    <div class="out">输出依次：0 1 2 3 4；5 2 3 1 4；4 2 3 5 1；0 4 2 1 3；0 1 2 3 4</div>
+    <pre class="code"><code>order(c(9, 3, 7, 3))      # 2 4 3 1   两个 3 并列，按原来先后取 2、4
+sort(c(3, 1, 4, 1, 5))    # 1 1 3 4 5
+rank(c(3, 1, 4, 1, 5))    # 3.0 1.5 4.0 1.5 5.0  并列取平均名次</code></pre>
+    <div class="out">输出：2 4 3 1；1 1 3 4 5；3.0 1.5 4.0 1.5 5.0</div>
+    <pre class="code"><code>x &lt;- c(95, 80, 85, 44, 1, 94, 69, 46, 81, 55, 95)
+which.max(x)              # 1     第一个最大值的位置
+which.min(x)              # 5     最小值 1 的位置
+which(x == max(x))        # 1 11  全部最大值的位置
+which(c(3, 1, 4, 1, 5) &gt; 3)   # 3 5
+x[which.max(x)]           # 95
+table(c(1, 1, 3, 3, 3, 2, 4, 1))</code></pre>
+    <div class="out">输出：1；5；1 11；3 5；95；<br>1 2 3 4<br>3 1 3 1（第 1 行是取值，第 2 行是频数）</div>
+    <pre class="code"><code>table(c("a", "b", "c", "c", "a", "b", "a", "a"))
+match(c("b", "c"), c("a", "b", "c"))    # 2 3  b、c 在第二个向量里的位置</code></pre>
+    <div class="out">输出：<br>a b c<br>4 2 2；match 得 2 3</div>
+    <div class="warn"><b>易错点</b> sort 给「值」、order 给「位置」、rank 给「名次」。试卷把三者结果互换是最常见的错误；记住 <code>x[order(x)]</code> 等于 <code>sort(x)</code> 就能自己验算。</div>
+    <div class="warn"><b>易错点</b> <code>which.max</code> 只给<strong>第一个</strong>最大值位置（x 里有两个 95，也只返回 1）；要全部位置必须写 <code>which(x == max(x))</code>。矩阵里要行列位置还要加 <code>arr.ind = TRUE</code>。</div>
+    <div class="warn"><b>易错点</b> <code>rank()</code> 遇并列默认取<strong>平均名次</strong>：<code>rank(c(3, 1, 4, 1, 5))</code> 是两个并列第 2 名，所以都得 1.5，不是 2 或 3。</div>
+    <div class="tip"><b>记忆口诀</b> sort 排值、order 排位置、rank 排名次；which 找位置，which.max 只找第一个。</div>
+  </div>
+
+  <div class="kb-section" id="ch2-6" data-sec="ch2-6">
+    <h3>2.6 矩阵（一）：创建与访问</h3>
+    <p>矩阵就是二维表，但它的本质是「加了 <code>dim</code> 属性的向量」：内存里仍然是一列一列存的，所以 <code>matrix()</code> <strong>默认按列填充</strong>（<code>byrow = FALSE</code>）——这是本章第一大易错点。</p>
+    <p>语法：<code>matrix(数据, nrow = 行数, ncol = 列数, byrow = FALSE, dimnames = list(行名, 列名))</code>。也可以先把向量按列 <code>cbind</code> 或按行 <code>rbind</code> 合并成矩阵。矩阵里所有元素必须是同一类型。</p>
+    <pre class="code"><code>matrix(1:6, nrow = 3)                 # 默认按列填
+matrix(1:6, nrow = 2)                 # 2 行 3 列，也按列填
+matrix(1:6, nrow = 2, byrow = TRUE)   # byrow 才按行填</code></pre>
+    <div class="out">输出：<br>第一个（3 行 2 列）：第 1 列 1 2 3，第 2 列 4 5 6；<br>第二个（2 行 3 列）：第 1 行 1 3 5，第 2 行 2 4 6；<br>第三个（byrow = TRUE）：第 1 行 1 2 3，第 2 行 4 5 6</div>
+    <pre class="code"><code>v1 &lt;- c(1, 2, 3); v2 &lt;- c(4, 5, 6)
+rbind(v1, v2)     # 按行合并：2 行 3 列
+cbind(v1, v2)     # 按列合并：3 行 2 列</code></pre>
+    <div class="out">输出：<br>rbind：第 1 行 1 2 3，第 2 行 4 5 6；<br>cbind：第 1 列 1 2 3，第 2 列 4 5 6（第 1 行是 1 4）</div>
+    <p>维度信息用 <code>dim()</code>（返回「行数 列数」）、<code>nrow()</code>、<code>ncol()</code>；行列名用 <code>rownames()</code>、<code>colnames()</code>，或者在创建时给 <code>dimnames</code>。</p>
+    <pre class="code"><code>A &lt;- matrix(1:6, ncol = 3)
+colnames(A) &lt;- c("x1", "x2", "x3")
+rownames(A) &lt;- c("y1", "y2")
+A
+dim(A)          # 2 3
+nrow(A)         # 2
+ncol(A)         # 3</code></pre>
+    <div class="out">输出：<br>&nbsp;&nbsp;&nbsp;x1 x2 x3<br>y1&nbsp;&nbsp;1&nbsp;&nbsp;3&nbsp;&nbsp;5<br>y2&nbsp;&nbsp;2&nbsp;&nbsp;4&nbsp;&nbsp;6；dim 得 2 3；nrow 得 2；ncol 得 3</div>
+    <p>访问元素用「两个下标 + 逗号」：<code>A[i, j]</code> 取一个元素，<code>A[i, ]</code> 取整行，<code>A[, j]</code> 取整列，<code>A[x, y]</code> 取子矩阵。<strong>逗号不能漏</strong>。</p>
+    <pre class="code"><code>B &lt;- matrix(1:6, nrow = 3)   # 3 行 2 列，按列填
+B[1, ]       # 第 1 行：1 4
+B[2, ]       # 第 2 行：2 5
+B[, 2]       # 第 2 列：4 5 6
+B[2, 2]      # 5
+B[2]         # 2   漏了逗号：拉直后的第 2 个元素
+M &lt;- matrix(1:9, ncol = 3)
+M[1:2, 2:3]  # 子矩阵：第 1～2 行、第 2～3 列
+head(M, 2)   # 前 2 行
+tail(M, 1)   # 后 1 行</code></pre>
+    <div class="out">输出：1 4；2 5；4 5 6；5；2；子矩阵为 <br>4 7<br>5 8（M 按列填，第 1 行是 1 4 7）；head 得 1 4 7 / 2 5 8；tail 得 3 6 9</div>
+    <div class="warn"><b>易错点</b> 默认按列填充：<code>matrix(1:6, nrow = 2)</code> 的第一行是 <code>1 3 5</code>，不是 1 2 3；要第一行是 1 2 3 必须写 <code>byrow = TRUE</code>。这是 5 套卷填空第 4 题的固定套路。</div>
+    <div class="warn"><b>易错点</b> 逗号不能漏：<code>B[2]</code> 是拉直后的第 2 个元素（2），<code>B[2, ]</code> 才是第 2 行（2 5）。</div>
+    <div class="warn"><b>易错点</b> <code>dimnames = list(行名向量, 列名向量)</code>，先行的、后列的，顺序写反行列名就整体换位。</div>
+    <div class="tip"><b>技巧</b> 判断填充方向：先数 <code>nrow</code>，按列填充时第一列就是 1, 2, …, nrow；行列很多时用 <code>paste("r", 1:nrow(A), sep = "")</code> 批量起名。</div>
+  </div>
+
+  <div class="kb-section" id="ch2-7" data-sec="ch2-7">
+    <h3>2.7 矩阵（二）：<code>*</code> 与 <code>%*%</code>、行列定位</h3>
+    <p>矩阵的 <code>+ - * /</code> 和向量一样是<strong>逐元素</strong>运算；真正的矩阵乘法要写 <code>%*%</code>。<code>*</code> 与 <code>%*%</code> 混用是本章分值最高的考点，5 套卷里至少两套直接考。</p>
+    <ul>
+      <li><code>A * B</code>：对应位置相乘，要求两矩阵同型（或能循环补齐）；</li>
+      <li><code>A %*% B</code>：线性代数意义的矩阵乘法，要求 A 的列数 = B 的行数；</li>
+      <li>矩阵与向量做 <code>*</code> 或加减：向量<strong>按列循环补齐</strong>；</li>
+      <li>矩阵与向量做 <code>%*%</code>：向量自动当成<strong>列向量</strong>，长度必须等于矩阵的列数，结果仍是矩阵（一列）。</li>
+    </ul>
+    <pre class="code"><code>mat &lt;- matrix(1:6, nrow = 3)   # 3 行 2 列
+v &lt;- c(0, 1)
+mat * v        # 逐元素：每列都乘一遍 0, 1
+mat %*% v      # 矩阵乘：得 3 行 1 列</code></pre>
+    <div class="out">输出：<br>mat * v 得 <br>0&nbsp;&nbsp;4<br>2&nbsp;&nbsp;0<br>0&nbsp;&nbsp;6（第 1 列乘 0，第 2 列乘 1）；<br>mat %*% v 得 <br>4<br>5<br>6（1×0+4×1=4，2×0+5×1=5，3×0+6×1=6）</div>
+    <pre class="code"><code># 另一个考试原题
+M &lt;- matrix(1:6, nrow = 2)     # 2 行 3 列：第 1 行 1 3 5，第 2 行 2 4 6
+M %*% c(1, 0, 1)               # 2 行 1 列</code></pre>
+    <div class="out">输出：6；8（1×1+3×0+5×1 = 6，2×1+4×0+6×1 = 8）</div>
+    <p>矩阵加向量时，向量沿着「列方向」循环补齐（因为矩阵按列拉直存放）：</p>
+    <pre class="code"><code>mat &lt;- matrix(1:6, nrow = 3)
+mat + c(0, 1)          # 3 行 2 列，向量补齐成 0 1 0 1 0 1
+mat + c(0, 1, 2, 3)    # 长度 4 不能整除 6，给警告后照样算</code></pre>
+    <div class="out">输出：<br>mat + c(0, 1) 得 <br>1&nbsp;&nbsp;5<br>3&nbsp;&nbsp;5<br>3&nbsp;&nbsp;7；<br>mat + c(0, 1, 2, 3) 得 <br>1&nbsp;&nbsp;7<br>3&nbsp;&nbsp;5<br>5&nbsp;&nbsp;7（附警告）</div>
+    <p>求矩阵里最大／最小元素的位置，<code>which()</code> 要加 <code>arr.ind = TRUE</code> 才会返回「行、列」两列；不加只给按列拉直的线性下标。极值函数 <code>which.max</code> 仍只给第一个的<strong>线性</strong>下标。</p>
+    <pre class="code"><code>A &lt;- matrix(c(3, 8, 1, 6, 5, 2), nrow = 2)   # 2 行 3 列
+which(A &gt; 4)                        # 2 4 5（线性下标）
+which(A &gt; 4, arr.ind = TRUE)        # 行、列两列
+which(A == max(A), arr.ind = TRUE)  # 最大值 8 的位置
+max(A); which.max(A)                # 8；2</code></pre>
+    <div class="out">输出：2 4 5；<br>row col<br>2&nbsp;&nbsp;&nbsp;1<br>2&nbsp;&nbsp;&nbsp;2<br>1&nbsp;&nbsp;&nbsp;3；<br>row col<br>2&nbsp;&nbsp;&nbsp;1；8；2</div>
+    <p>矩阵的常用函数：<code>t()</code> 转置、<code>diag()</code> 取对角线或造对角阵、<code>det()</code> 行列式、<code>solve()</code> 求逆（后两个只对方阵）。</p>
+    <pre class="code"><code>B &lt;- matrix(1:4, 2, 2)   # 第 1 行 1 3，第 2 行 2 4
+t(B)          # 转置：第 1 行变成 1 2，第 2 行变成 3 4
+diag(3)       # 3 阶单位阵
+det(B)        # -2
+solve(B)      # 逆矩阵</code></pre>
+    <div class="out">输出：t(B) 的第 1 行是 1 2，第 2 行是 3 4；diag(3) 是 3 行 3 列对角线上全为 1、其余为 0 的矩阵；det(B) 得 -2；solve(B) 得 <br>-2&nbsp;&nbsp;1.5<br>1&nbsp;&nbsp;-0.5</div>
+    <div class="warn"><b>易错点</b> <code>*</code> 是逐元素、<code>%*%</code> 才是矩阵乘法。题目给 <code>mat &lt;- matrix(1:6, nrow = 3)</code>：<code>mat * c(0, 1)</code> 得 3 行 2 列矩阵，<code>mat %*% c(0, 1)</code> 得 3 行 1 列的 4、5、6，两者完全不同。</div>
+    <div class="warn"><b>易错点</b> <code>%*%</code> 要求内维相等：<code>mat</code> 是 3 行 2 列，就只能乘长度为 2 的向量或 2 行的矩阵；写成 <code>mat %*% c(1, 0, 1)</code> 会报错 non-conformable arguments。</div>
+    <div class="warn"><b>易错点</b> 不带 <code>arr.ind = TRUE</code> 的 <code>which()</code> 返回的是「按列拉直」的线性下标，不是行号和列号；要行列位置必须两步都写对。</div>
+    <div class="tip"><b>技巧</b> 判断 <code>%*%</code> 能不能乘：看「左列数 = 右行数」，能乘时结果的行数 = 左行数、列数 = 右列数。</div>
+  </div>
+
+  <div class="kb-section" id="ch2-8" data-sec="ch2-8">
+    <h3>2.8 数据框与 merge：统计表的主战场</h3>
+    <p><strong>数据框（data.frame）</strong>就是统计里最常用的二维表：每一列是一个变量、每一行是一个观测（记录）。它和矩阵的最大区别是：<strong>各列类型可以不同（数值、字符、因子都行），但每一列的长度必须相同</strong>。它本质上是「每列等长的 list」。</p>
+    <pre class="code"><code>stu &lt;- data.frame(name = c("Zhang", "Wang", "Chen"),
+                  age = c(22, 30, 55),
+                  weight = c(50, 55, 70))
+stu
+names(stu)      # "name" "age" "weight"
+dim(stu)        # 3 3
+str(stu)        # 查看结构和每列类型</code></pre>
+    <div class="out">输出：3 行 3 列的表（name 是字符列，age、weight 是数值列）；names 得 "name" "age" "weight"；dim 得 3 3；str 打印 data.frame、3 obs. of 3 variables 及各列类型</div>
+    <p>访问有「三取内容、两取子表」的说法，考试就考这个：</p>
+    <ul>
+      <li><strong>取内容（得到一列向量）</strong>：<code>stu$name</code>、<code>stu[["name"]]</code>、<code>stu[[1]]</code>；</li>
+      <li><strong>取子表（得到的还是一张数据框）</strong>：<code>stu[1]</code>、<code>stu["name"]</code>；</li>
+      <li><code>stu[行, 列]</code> 同时取行列，逗号不能漏。</li>
+    </ul>
+    <pre class="code"><code>stu$age            # 22 30 55       内容：数值向量
+stu[["age"]]       # 22 30 55       内容
+stu[[2]]           # 22 30 55       按编号取内容
+stu[1]             # 子数据框，只含 name 一列
+class(stu$age)     # "numeric"
+class(stu[1])      # "data.frame"
+stu$score &lt;- c(85, 92, 78)   # 新增一列
+names(stu)         # 多了一个 "score"</code></pre>
+    <div class="out">输出：22 30 55（三遍）；stu[1] 打印出 name 一列且带列名；class 分别是 "numeric" 和 "data.frame"；新增 score 列后 names 为 "name" "age" "weight" "score"</div>
+    <p>两张表按共同列拼在一起用 <code>merge()</code>：默认是<strong>内连接</strong>，只保留两边都有的键；想保留某一边的全部记录，用 <code>all.x</code>／<code>all.y</code>／<code>all</code>。</p>
+    <pre class="code"><code>df1 &lt;- data.frame(id = 1:3, A = c("a", "b", "c"))
+df2 &lt;- data.frame(id = c(2, 4), B = c("Y", "Z"))
+
+merge(df1, df2, by = "id")                  # 内连接：只留共同 id
+merge(df1, df2, by = "id", all.x = TRUE)    # 左连接：保留 df1 全部
+merge(df1, df2, by = "id", all.y = TRUE)    # 右连接：保留 df2 全部
+merge(df1, df2, by = "id", all = TRUE)      # 全连接：两边都保留</code></pre>
+    <div class="out">输出：内连接 1 行（id 为 2，A 为 "b"，B 为 "Y"）；<br>左连接 3 行（id = 1, 2, 3，B 依次为 NA、"Y"、NA）；<br>右连接 2 行（id = 2, 4，A 依次为 "b"、NA）；<br>全连接 4 行（id = 1, 2, 3, 4，A 为 "a","b","c",NA，B 为 NA,"Y",NA,"Z"）</div>
+    <table class="kb-table">
+      <thead><tr><th>写法</th><th>连接方式</th><th>保留哪些记录</th></tr></thead>
+      <tbody>
+        <tr><td><code>merge(x, y, by = "id")</code></td><td>内连接</td><td>只保留两边都有的 id</td></tr>
+        <tr><td><code>merge(x, y, by = "id", all.x = TRUE)</code></td><td>左连接</td><td>保留 x（左表）全部</td></tr>
+        <tr><td><code>merge(x, y, by = "id", all.y = TRUE)</code></td><td>右连接</td><td>保留 y（右表）全部</td></tr>
+        <tr><td><code>merge(x, y, by = "id", all = TRUE)</code></td><td>全连接</td><td>两边的记录都保留</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><b>易错点</b> <code>df[1]</code> 取到的是<strong>子数据框</strong>（还是一张表），<code>df[[1]]</code>、<code>df$列名</code> 才是<strong>列内容向量</strong>。<code>df$score</code> 与 <code>df[["score"]]</code> 等价，这是选择题原题。</div>
+    <div class="warn"><b>易错点</b> 数据框每列长度必须相同：<code>data.frame(a = 1:3, b = 1:2)</code> 会报错 arguments imply differing number of rows（列表才允许不等长）。</div>
+    <div class="warn"><b>易错点</b> merge 默认只保留共同键；保留左表全部是 <code>all.x = TRUE</code>，别和 <code>all = TRUE</code> 混——后者是全连接，多出来的右表记录也会进来。</div>
+    <div class="tip"><b>记忆口诀</b> x 左 y 右，all.x 留左、all.y 留右、all 全要、默认两边都要。</div>
+    <div class="tip"><b>技巧</b> 一张表想「取数参与计算」用 <code>$</code> 或 <code>[[</code>；想「取一部分表继续当表用」用 <code>[</code>。</div>
+  </div>
+
+  <div class="kb-section" id="ch2-9" data-sec="ch2-9">
+    <h3>2.9 列表：<code>[[ ]]</code> 与 <code>[</code> 的区别</h3>
+    <p><strong>列表（list）</strong>是最自由的对象：一个列表的成分可以是数值、字符、向量、矩阵、数据框，甚至另一个列表；<strong>各成分长度也可以完全不同</strong>。数据框其实就是「每列等长」的列表，所以访问写法几乎一样。</p>
+    <pre class="code"><code>myFriend &lt;- list(nickname = "Fred",
+                 wife = "Mary",
+                 n.children = 3,
+                 child.age = c(4, 7, 9))
+length(myFriend)          # 4
+names(myFriend)           # 四个成分名
+myFriend[[1]]             # "Fred"        元素本身
+myFriend[["wife"]]        # "Mary"
+myFriend$child.age        # 4 7 9
+myFriend[1]               # 子列表，打印带 $nickname
+class(myFriend[1])        # "list"
+class(myFriend[[1]])      # "character"</code></pre>
+    <div class="out">输出：4；"nickname" "wife" "n.children" "child.age"；"Fred"；"Mary"；4 7 9；myFriend[1] 打印 $nickname 换行 [1] "Fred"；class 分别是 "list" 和 "character"</div>
+    <pre class="code"><code># 增加成分
+c(myFriend, list(income = 5000))                 # 末尾加
+append(myFriend, list(income = 5000), after = 2) # 插在第 2 个之后
+myFriend$income &lt;- 5000                          # 直接赋值也能加</code></pre>
+    <div class="out">输出：都是长度 5 的列表，新成分 income = 5000，只是位置不同（一个在末尾、一个在 wife 之后）</div>
+    <div class="warn"><b>易错点</b> <code>L[1]</code> 取出来还是<strong>列表</strong>（打印会带 <code>$成分名</code>，例如 <code>myFriend[1]</code> 打印 <code>$nickname</code>），<code>L[[1]]</code> 才是成分本身（"Fred"）。考试原题：<code>L &lt;- list(name = "Tom", score = c(80, 90))</code>，<code>L[[2]]</code> 返回的是<strong>数值向量</strong>，不是子列表。</div>
+    <div class="warn"><b>易错点</b> 列表各成分长度可以不同，这是它和向量、矩阵、数据框的根本区别；数据框是「等长列的列表」，所以数据框不能各列不等长。</div>
+    <div class="tip"><b>记忆口诀</b> 一个中括号保留一层壳（还是列表），两个中括号剥掉壳（拿到内容）；<code>$</code> 等于两个中括号加名字。</div>
+    <div class="tip"><b>技巧</b> 用 <code>length(L)</code> 数成分个数、<code>names(L)</code> 看成分名，比逐层打印快。</div>
+  </div>
+
+  <div class="kb-section" id="ch2-10" data-sec="ch2-10">
+    <h3>2.10 日期与连续时间点</h3>
+    <p>R 里日期是特殊类型 <strong>Date</strong>，底层存的是「从 1970-01-01 起的天数」，所以日期能加减、能比较大小，但打印出来是 <code>"2026-01-01"</code> 这种格式。考试只考四件事：转日期、格式化、日期加减、用 <code>seq()</code> 生成连续日期。</p>
+    <ul>
+      <li><code>Sys.Date()</code>：当天日期（<code>date()</code> 返回日期 + 时间）；</li>
+      <li><code>as.Date("2026-01-01")</code>：字符串转日期；<code>as.Date(x, "%m/%d/%y")</code> 按指定格式解析；</li>
+      <li><code>format(日期, "%B %Y")</code>：按指定格式输出，也能提取年、月、日；</li>
+      <li><code>seq(起点, 终点, by = ...)</code>：生成连续日期。</li>
+    </ul>
+    <table class="kb-table">
+      <thead><tr><th>符号</th><th>含义</th><th>例子</th></tr></thead>
+      <tbody>
+        <tr><td><code>%Y</code></td><td>四位年份</td><td>2026</td></tr>
+        <tr><td><code>%y</code></td><td>两位年份</td><td>26</td></tr>
+        <tr><td><code>%m</code></td><td>月份（01～12）</td><td>06</td></tr>
+        <tr><td><code>%d</code></td><td>日（01～31）</td><td>01</td></tr>
+        <tr><td><code>%B</code> / <code>%b</code></td><td>英文月份全称／缩写</td><td>June / Jun</td></tr>
+        <tr><td><code>%A</code> / <code>%a</code></td><td>星期全称／缩写</td><td>Monday / Mon</td></tr>
+      </tbody>
+    </table>
+    <pre class="code"><code>Sys.Date()                            # 当天日期，如 "2026-12-02"
+as.Date("2026-01-01")                 # "2026-01-01"
+as.Date("06/10/1996", "%m/%d/%y")     # "1996-06-10"
+as.Date("2026-01-01") + 5             # "2026-01-06"  加 5 天
+as.Date("2026-01-10") - as.Date("2026-01-01")   # Time difference of 9 days</code></pre>
+    <div class="out">输出："2026-12-02"（按当天日期）；"2026-01-01"；"1996-06-10"；"2026-01-06"；Time difference of 9 days</div>
+    <pre class="code"><code>d &lt;- as.Date("2026-06-01")    # 这天是星期一
+format(d, "%B %Y")            # "June 2026"
+format(d, "%Y-%m-%d")         # "2026-06-01"
+format(d, "%y/%m/%d")         # "26/06/01"
+format(d, "%A")               # "Monday"
+format(d, "%b")               # "Jun"</code></pre>
+    <div class="out">输出："June 2026"；"2026-06-01"；"26/06/01"；"Monday"；"Jun"</div>
+    <pre class="code"><code>seq(as.Date("2026-01-01"), as.Date("2026-01-10"), by = "day")   # 10 个日期
+seq(as.Date("2026-01-01"), as.Date("2026-01-10"), by = 2)       # 01 03 05 07 09
+seq(as.Date("2026-01-01"), as.Date("2026-01-10"), by = 3)       # 01 04 07 10
+seq(as.Date("2026-01-01"), as.Date("2026-03-01"), by = "month") # 01-01 02-01 03-01</code></pre>
+    <div class="out">输出：by = "day" 得 10 个；by = 2 得 5 个（01-01、01-03、01-05、01-07、01-09，再加 2 天就超过终止日，不再生成）；by = 3 得 4 个（01-01、01-04、01-07、01-10）；by = "month" 得 3 个（2026-01-01、2026-02-01、2026-03-01）</div>
+    <div class="warn"><b>易错点</b> <code>as.Date("2026-01-01") + 5</code> 加的是 <strong>5 天</strong>，结果是 2026-01-06，不是 5 个月也不是数值 5；日期相减得到的是「天数差」。</div>
+    <div class="warn"><b>易错点</b> <code>as.Date()</code> 的格式必须和字符串对得上：<code>as.Date("06/10/1996", "%Y-%m-%d")</code> 会得到 NA。用 <code>%m/%d/%y</code> 才是 1996-06-10。</div>
+    <div class="warn"><b>易错点</b> <code>by = 2</code> 是「每 2 天」，<code>by = "month"</code> 是「每月」；超出终止日的部分一律不生成，所以按个数数日期时别多算一个。</div>
+    <div class="tip"><b>记忆口诀</b> 大写更「全」：%Y 四位年（对比 %y 两位）、%B 月份全称（对比 %b 缩写）、%A 星期全称（对比 %a 缩写）。</div>
+    <div class="tip"><b>技巧</b> 「销售额最大值对应的日期」这类题：<code>df$日期[which.max(df$销售额)]</code>，把第 2.2 节的下标和第 2.5 节的 which.max 串起来用。</div>
+  </div>
+
+  <div class="kb-section" id="ch2-11" data-sec="ch2-11">
+    <h3>本章速查表</h3>
+    <table class="kb-table">
+      <thead><tr><th>写法</th><th>作用／含义</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td><code>c(1, 2, 3)</code></td><td>连接成向量</td><td>1 2 3</td></tr>
+        <tr><td><code>1:5</code></td><td>步长为 1 的序列</td><td>1 2 3 4 5</td></tr>
+        <tr><td><code>seq(2, 10, by = 2)</code></td><td>等差序列</td><td>2 4 6 8 10</td></tr>
+        <tr><td><code>seq(1, 5, length = 4)</code></td><td>指定个数</td><td>1.000000 2.333333 3.666667 5.000000</td></tr>
+        <tr><td><code>rep(c("A","B"), times = 3)</code></td><td>整轮重复</td><td>A B A B A B</td></tr>
+        <tr><td><code>rep(c("A","B"), each = 2)</code></td><td>逐个重复</td><td>A A B B</td></tr>
+        <tr><td><code>rep(1:3, each = 2, length = 5)</code></td><td>先重复再定长</td><td>1 1 2 2 3</td></tr>
+        <tr><td><code>c(1, "123", 3)</code></td><td>混合类型强制统一</td><td>"1" "123" "3"（字符型）</td></tr>
+        <tr><td><code>x[2]</code> / <code>x[-2]</code></td><td>取第 2 个／去掉第 2 个</td><td>按 1 开始的下标</td></tr>
+        <tr><td><code>x[x &gt; 3]</code> / <code>x[which(x &gt; 3)]</code></td><td>逻辑下标／which</td><td>含 NA 时前者多出 NA</td></tr>
+        <tr><td><code>c(1,2,3) + c(4,5)</code></td><td>循环补齐</td><td>5 7 7（附警告）</td></tr>
+        <tr><td><code>c(1,2,3,4) + c(1,2)</code></td><td>循环补齐</td><td>2 4 4 6</td></tr>
+        <tr><td><code>factor(x)</code> / <code>levels(x)</code></td><td>建因子／看水平</td><td>水平默认按字母顺序</td></tr>
+        <tr><td><code>ordered(x, levels = ...)</code></td><td>有序因子</td><td>才能用 &gt;= 比较</td></tr>
+        <tr><td><code>sort(x)</code></td><td>排好序的值</td><td>c(3,1,2) 得 1 2 3</td></tr>
+        <tr><td><code>order(x)</code></td><td>排序后的原下标</td><td>order(c(9,3,7,3)) 得 2 4 3 1</td></tr>
+        <tr><td><code>rank(x)</code></td><td>每个元素的名次</td><td>并列取平均名次</td></tr>
+        <tr><td><code>which.max(x)</code></td><td>第一个最大值的位置</td><td>只有一个数</td></tr>
+        <tr><td><code>which(x == max(x))</code></td><td>全部最大值的位置</td><td>可能多个</td></tr>
+        <tr><td><code>table(x)</code></td><td>频数统计</td><td>取值 + 次数两行</td></tr>
+        <tr><td><code>matrix(1:6, nrow = 3)</code></td><td>按列填充</td><td>第 1 列 1 2 3，第 2 列 4 5 6</td></tr>
+        <tr><td><code>matrix(1:6, nrow = 2, byrow = TRUE)</code></td><td>按行填充</td><td>第 1 行 1 2 3</td></tr>
+        <tr><td><code>A[i, j]</code> / <code>A[i, ]</code> / <code>A[, j]</code></td><td>元素／整行／整列</td><td>逗号不能漏</td></tr>
+        <tr><td><code>A * B</code></td><td>逐元素相乘</td><td>同型矩阵</td></tr>
+        <tr><td><code>A %*% B</code></td><td>矩阵乘法</td><td>左列数 = 右行数</td></tr>
+        <tr><td><code>which(A &gt; 4, arr.ind = TRUE)</code></td><td>行列位置</td><td>返回 row、col 两列</td></tr>
+      </tbody>
+    </table>
+    <table class="kb-table">
+      <thead><tr><th>写法</th><th>作用／含义</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td><code>df$列名</code>、<code>df[["列名"]]</code>、<code>df[[1]]</code></td><td>取列内容（向量）</td><td>可参与计算</td></tr>
+        <tr><td><code>df[1]</code>、<code>df["列名"]</code></td><td>取子数据框</td><td>仍是一张表</td></tr>
+        <tr><td><code>merge(x, y, by = "id")</code></td><td>内连接</td><td>只留共同键</td></tr>
+        <tr><td><code>merge(..., all.x = TRUE)</code></td><td>左连接</td><td>保留左表全部</td></tr>
+        <tr><td><code>merge(..., all.y = TRUE)</code></td><td>右连接</td><td>保留右表全部</td></tr>
+        <tr><td><code>merge(..., all = TRUE)</code></td><td>全连接</td><td>两边都保留</td></tr>
+        <tr><td><code>L[[1]]</code> / <code>L[1]</code></td><td>元素本身／子列表</td><td>前者剥壳、后者留壳</td></tr>
+        <tr><td><code>as.Date("2026-01-01")</code></td><td>字符串转日期</td><td>Date 类型</td></tr>
+        <tr><td><code>as.Date("06/10/1996", "%m/%d/%y")</code></td><td>按指定格式解析</td><td>"1996-06-10"</td></tr>
+        <tr><td><code>format(d, "%B %Y")</code></td><td>按格式输出／提取年月</td><td>"June 2026"</td></tr>
+        <tr><td><code>as.Date("2026-01-01") + 5</code></td><td>加 5 天</td><td>"2026-01-06"</td></tr>
+        <tr><td><code>seq(d1, d2, by = "day")</code></td><td>连续日期</td><td>by = 2 每 2 天，by = "month" 每月</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="kb-section" id="ch2-12" data-sec="ch2-12">
+    <h3>自测清单</h3>
+    <p>能做到「看到题 10 秒内报出结果」再往下走，第 2 章是后面三章的地基。</p>
+    <ul>
+      <li>我能用 <code>c()</code>、<code>:</code>、<code>seq()</code>、<code>rep()</code> 四种方法造出指定向量，并说清 <code>times</code> 与 <code>each</code> 的区别。</li>
+      <li>我能算出 <code>rep(1:3, each = 2, length = 5)</code>（1 1 2 2 3）和 <code>rep(1:4, each = 2, length = 12)</code>（1 1 2 2 3 3 4 4 1 1 2 2）。</li>
+      <li>我知道 <code>c(1, "123", 3)</code> 会变成字符向量，也知道 <code>Inf</code>、<code>NaN</code>、<code>NA</code>、<code>NULL</code> 分别怎么来。</li>
+      <li>我能用正下标、负下标、名称、逻辑值四种方式访问向量，知道下标从 1 开始、越界得 NA。</li>
+      <li>我能说清含 NA 时 <code>x[x &gt; 3]</code> 与 <code>x[which(x &gt; 3)]</code> 结果为什么不同。</li>
+      <li>我能手算 <code>c(1,2,3,4) + c(1,2)</code> = 2 4 4 6，并解释「循环补齐」。</li>
+      <li>我能用 <code>factor()</code>、<code>levels()</code>、<code>ordered()</code> 处理分类变量，知道普通因子不能比大小。</li>
+      <li>我能默写 <code>m &lt;- c(3, 1, 2, 4, 0)</code> 的 <code>sort</code>、<code>order</code>、<code>rank</code> 三个结果（0 1 2 3 4；5 2 3 1 4；4 2 3 5 1）。</li>
+      <li>我知道 <code>which.max</code> 只给第一个位置，要全部极值位置写 <code>which(x == max(x))</code>；矩阵要 <code>arr.ind = TRUE</code>。</li>
+      <li>我能说出 <code>matrix(1:6, nrow = 2)</code> 与 <code>matrix(1:6, nrow = 2, byrow = TRUE)</code> 的第一行分别是什么。</li>
+      <li>我能区分 <code>mat * v</code> 与 <code>mat %*% v</code>，并算出它们各自的维度和结果。</li>
+      <li>我能用 <code>A[i, j]</code>、<code>A[i, ]</code>、<code>A[, j]</code>、<code>A[1:2, 2:3]</code> 取出元素、行、列、子矩阵。</li>
+      <li>我能说出数据框的三法访问，并判断 <code>df[1]</code> 与 <code>df[[1]]</code> 哪个是向量。</li>
+      <li>我能写出 merge 的内连接、左连接、右连接、全连接四种写法，并说出各保留哪些行。</li>
+      <li>我能解释 <code>L[[1]]</code> 与 <code>L[1]</code> 的区别，知道数据框是「每列等长的 list」。</li>
+      <li>我能用 <code>as.Date()</code> 转日期、<code>format()</code> 取年月、<code>seq(by = ...)</code> 生成连续日期，并数对日期个数。</li>
+    </ul>
+    <div class="tip"><b>一句话总结</b> 第 2 章八个考点：下标从 1 开始、循环补齐、sort 值／order 位置／rank 名次、矩阵默认按列填、<code>*</code> 逐元素 <code>%*%</code> 才是乘、数据框 <code>$</code> 取内容 <code>[</code> 取子表、merge 三种 all、<code>[[ ]]</code> 剥壳 <code>[</code> 留壳。</div>
+  </div>
+</section>
+
+<section class="chapter" id="ch3" data-chapter="3">
+  <header class="chapter-head">
+    <div class="chapter-kicker">第 3 章 · 控制流框架</div>
+    <h2>控制流框架</h2>
+    <p class="chapter-lead">本章解决四件事：把重复代码打包成函数、让程序按条件走（if / ifelse / switch）、让程序重复执行（for / while / repeat）、用 apply 族批量计算。本章在试卷中约 15–25 分：选择、填空 2–3 题（apply 的 MARGIN、lapply 与 sapply 的返回类型、循环执行次数、函数返回值），简答题 5 分几乎固定为「读程序写输出 + 说明 break 与 next 的区别」，程序设计 20 分常要求用「自定义函数 + ifelse + apply」完成成绩汇总。</p>
+    <div class="chapter-meta">
+      <span class="meta-pill">预计 100 分钟</span>
+      <span class="meta-pill">考点：函数、分支、三类循环、apply 族</span>
+    </div>
+  </header>
+
+  <div class="kb-section" id="ch3-1" data-sec="ch3-1">
+    <h3>3.1 函数：把重复代码打包</h3>
+    <p>人话版：如果你要把「算圆面积」的公式抄十遍，不如写一个函数，以后每次只写一行调用。函数就是一段起了名字、可以反复调用的代码。</p>
+    <p>规则：定义格式是 <code>函数名 &lt;- function(形参) { 函数体 }</code>，调用时写 <code>函数名(实参)</code>。即使没有参数，定义和调用时的括号也不能省。形参可以给默认值，如 <code>function(x, k = 2)</code>——调用时不给这个参数，就自动取默认值。</p>
+    <pre class="code"><code>area &lt;- function(r, pi = 3.14) {
+  pi * r^2
+}
+area(2)                 # 没给 pi，用默认值 3.14
+area(2, pi = 3.14159)   # 显式传入 pi
+area(pi = 3.14, r = 2)  # 命名实参，顺序可以打乱</code></pre>
+    <div class="out">输出：[1] 12.56；[1] 12.56636；[1] 12.56</div>
+    <p>无参函数也一样，花括号里最后一句就是返回值（下一节细讲）：</p>
+    <pre class="code"><code>hello &lt;- function() {
+  "hello world!"
+}
+hello()</code></pre>
+    <div class="out">输出：[1] "hello world!"</div>
+    <p><b>怎么考：</b>选择题给一个带默认参数的函数，问 <code>f(2)</code> 的返回值；程序设计题第一步往往就是「写成函数形式」。</p>
+    <div class="warn"><b>易错点</b> 默认参数只在「调用时没给」才生效；形参名要和调用时的名字对得上，<code>area(2, PI = 3.14)</code> 会报错 <code>unused argument</code>，因为 <code>PI</code> 不是形参 <code>pi</code>。</div>
+    <div class="tip"><b>记忆口诀</b> 「定义用 function，调用加括号；没有参数也得写 ()，默认参数可省略」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-2" data-sec="ch3-2">
+    <h3>3.2 return 与隐式返回：函数到底返回什么</h3>
+    <p>人话版：函数干完活要交结果。你可以用 <code>return()</code> 主动交卷，也可以什么都不说——R 会把函数体最后一个表达式的值当作结果交出去，这叫隐式返回。</p>
+    <ul>
+      <li><code>return(值)</code>：立即结束函数，后面的语句一句都不再执行。</li>
+      <li>不写 return：返回「最后一个表达式」的值；前面那些语句只是过程。</li>
+      <li>最后一行若是赋值语句（如 <code>y &lt;- x * 2</code>）：结果仍然被返回，但它是「不可见（invisible）」的，直接打印函数调用看不到，赋给变量却拿得到。</li>
+      <li>要一次返回多个结果：用 <code>list()</code> 或命名向量 <code>c(mean = ..., max = ...)</code>。</li>
+    </ul>
+    <pre class="code"><code>f &lt;- function(a, b = 10) {
+  a + b      # 不是最后一句，算了也不交
+  a * b      # 最后一句 → 隐式返回
+}
+f(2)         # 2 * 10 = 20</code></pre>
+    <div class="out">输出：[1] 20（不是 12，12 被后面的 20 顶掉了）</div>
+    <pre class="code"><code>g &lt;- function(x) {
+  if (x &lt; 0) return("负数")   # 一旦执行 return，函数立刻结束
+  "非负"                      # 没触发 return 才会走到这里
+}
+g(-5)
+g(3)</code></pre>
+    <div class="out">输出：[1] "负数"；[1] "非负"</div>
+    <pre class="code"><code>h &lt;- function(x) {
+  y &lt;- x * 2                # 最后一句是赋值
+}
+h(3)                        # 控制台什么都不显示
+z &lt;- h(3)
+z                           # 但值确实返回了</code></pre>
+    <div class="out">输出：h(3) 看不到打印；z 为 [1] 6</div>
+    <pre class="code"><code>stat &lt;- function(x) {
+  list(mean = mean(x), max = max(x))
+}
+stat(c(1, 2, 3, 4))</code></pre>
+    <div class="out">输出：$mean [1] 2.5；$max [1] 4（类型是 list）</div>
+    <p><b>怎么考：</b>填空题「不写 return 时默认返回______的值」（答：最后一个表达式）；选择题给多行函数体问返回值；简答题让写输出。</p>
+    <div class="warn"><b>易错点</b> <code>return()</code> 后面的代码永远是「死代码」。很多人把 return 写在 if 里，却没注意条件不成立时会继续往下走，逻辑就错了。</div>
+    <div class="tip"><b>记忆口诀</b> 「有 return 立刻走，没 return 看末句；末句若是赋值句，结果还在、打印没有」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-3" data-sec="ch3-3">
+    <h3>3.3 if / else if / else：单值条件分支</h3>
+    <p>人话版：如果……就……否则……。条件是长度恰好为 1 的 TRUE / FALSE，R 只能按一个结论决定走哪条路。</p>
+    <pre class="code"><code>grade &lt;- function(x) {
+  if (x &gt;= 90) {
+    "A"
+  } else if (x &gt;= 70) {
+    "B"
+  } else if (x &gt;= 60) {
+    "C"
+  } else {
+    "D"
+  }
+}
+grade(86)
+grade(55)
+grade(60)</code></pre>
+    <div class="out">输出：[1] "B"；[1] "D"；[1] "C"</div>
+    <p>判断顺序必须从高到低写：86 先过 <code>&gt;= 90</code> 不成立，再过 <code>&gt;= 70</code> 成立，得 "B"；如果把 <code>&gt;= 60</code> 写在最前面，86 也会先命中 "C"，后面就不看了。</p>
+    <p><b>怎么考：</b>选择题给条件问走哪个分支；简答题常要求写一个「分数转等级」的函数；编程题里它与 <code>ifelse()</code> 配合使用。</p>
+    <div class="warn"><b>易错点</b> 两个常见坑：1）<code>}</code> 和 <code>else</code> 必须写在同一行（写成 <code>} else {</code>），否则 R 报 <code>unexpected 'else'</code>。2）条件必须是长度 1 的逻辑值：<code>if (c(TRUE, FALSE))</code> 会报错，<code>if (NA)</code> 会报「missing value where TRUE/FALSE needed」。</div>
+    <div class="tip"><b>技巧</b> 等级判断写成函数，按从高到低的顺序写 else if 并让每一档区间不重叠，是这类题的标准答案结构。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-4" data-sec="ch3-4">
+    <h3>3.4 ifelse 与 switch：整列判断与按名选择</h3>
+    <p><b>ifelse(条件向量, 值1, 值2)</b> 是向量化的 if：条件逐个元素判断，TRUE 取「值1」，FALSE 取「值2」，返回与条件等长的向量。它一次能处理一整列成绩，是第五章「重编码」的主力函数。</p>
+    <pre class="code"><code>x &lt;- c(55, 72, 61)
+ifelse(x &gt;= 60, "及格", "不及格")
+s &lt;- c(95, 85, 60)
+ifelse(s &gt;= 90, "A", ifelse(s &gt;= 60, "及格", "不及格"))</code></pre>
+    <div class="out">输出：[1] "不及格" "及格" "及格"；[1] "A" "及格" "及格"</div>
+    <p><b>switch(EXPR, 名字 = 值, ..., 默认值)</b>：按名字（字符）多选一。最后一个没有名字的项充当兜底；既没匹配、又没写兜底时返回 <code>NULL</code>。</p>
+    <pre class="code"><code>switch("Wed",
+       Mon = "星期一",
+       Wed = "星期三",
+       "未知的星期")
+switch("x", a = 1, b = 2)        # 没有 x 分支，也没有兜底
+f &lt;- function(op, a, b) {
+  switch(op,
+         add = a + b,
+         sub = a - b,
+         "不支持的运算")
+}
+f("add", 3, 5)</code></pre>
+    <div class="out">输出：[1] "星期三"；NULL；[1] 8</div>
+    <p><b>怎么考：</b>选择题固定考 <code>switch("b", a = "苹果", b = "香蕉", c = "橙子")</code> 的结果和「无匹配返回 NULL」；<code>ifelse</code> 则是编程题里一次给整列打标签的标准写法。</p>
+    <div class="warn"><b>易错点</b> 不要把 <code>if</code> 直接作用在向量上：<code>if (x &gt;= 60) "及格" else "不及格"</code>（x 是向量）会报错「条件长度大于 1」，整列判断只能用 <code>ifelse()</code>。</div>
+    <div class="tip"><b>记忆口诀</b> 「if 管一件事，ifelse 管一列事，switch 按名字选一件事」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-5" data-sec="ch3-5">
+    <h3>3.5 for 循环：按元素逐个处理</h3>
+    <p>人话版：手里有一串东西，从头到尾每个都过一遍。<code>for (i in x)</code> 里，i 依次等于 x 的每一个元素；x 可以是数值、字符、逻辑向量，甚至是列表。</p>
+    <pre class="code"><code>total &lt;- 0
+for (i in 1:5) {
+  total &lt;- total + i
+}
+total
+for (name in c("小明", "小华", "小刚")) {
+  cat(name, "非常厉害！\n", sep = "")
+}</code></pre>
+    <div class="out">输出：[1] 15<br>小明非常厉害！<br>小华非常厉害！<br>小刚非常厉害！</div>
+    <p>for 也可以用逻辑向量驱动，元素是什么就取什么：</p>
+    <pre class="code"><code>for (v in c(TRUE, FALSE, NA)) {
+  print(v)
+}</code></pre>
+    <div class="out">输出：[1] TRUE；[1] FALSE；[1] NA</div>
+    <p><b>怎么考：</b>选择题、填空题给带累加或累乘的 for 程序问结果，常和 <code>next</code>、<code>break</code> 组合出现（3.7 节专练）。</p>
+    <div class="warn"><b>易错点</b> <code>for (i in x)</code> 里的 i 是「元素的值」，不是「下标」。想按位置取别的向量要写 <code>for (i in 1:length(x))</code> 再用 <code>x[i]</code>；若 x 是 <code>c(10, 20, 30)</code>，直接 <code>x[i]</code> 会去取第 10、20、30 个元素，得到 NA。</div>
+    <div class="tip"><b>技巧</b> 「次数固定、手上有现成集合」用 for；「不知道要跑几次、要看条件」用 while 或 repeat。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-6" data-sec="ch3-6">
+    <h3>3.6 while 与 repeat：条件驱动的循环</h3>
+    <p>人话版：while 是「先看条件再进门」——条件一开始就是假，循环体一次都不执行；repeat 是「先干一次再看条件」——至少执行一次，而且必须自己写 <code>break</code> 才能停下来（相当于 C 语言的 do...while）。</p>
+    <pre class="code"><code>i &lt;- 5
+while (i &gt; 2) {
+  i &lt;- i - 1
+}
+i</code></pre>
+    <div class="out">输出：[1] 2，循环体共执行 3 次</div>
+    <table class="kb-table"><thead><tr><th>判断</th><th>条件 i &gt; 2</th><th>动作</th><th>i 变成</th></tr></thead><tbody>
+      <tr><td>第 1 次</td><td>5 &gt; 2 真</td><td>执行循环体</td><td>4</td></tr>
+      <tr><td>第 2 次</td><td>4 &gt; 2 真</td><td>执行循环体</td><td>3</td></tr>
+      <tr><td>第 3 次</td><td>3 &gt; 2 真</td><td>执行循环体</td><td>2</td></tr>
+      <tr><td>第 4 次</td><td>2 &gt; 2 假</td><td>退出循环</td><td>2</td></tr>
+    </tbody></table>
+    <pre class="code"><code>n &lt;- 0
+while (n &gt; 5) {
+  n &lt;- n + 1
+}
+n          # 条件一开始就假，循环体一次都没跑</code></pre>
+    <div class="out">输出：[1] 0</div>
+    <pre class="code"><code>count &lt;- 0
+repeat {
+  count &lt;- count + 1
+  print(count)
+  if (count == 3) break
+}</code></pre>
+    <div class="out">输出：[1] 1；[1] 2；[1] 3（数到 3 时 break 跳出）</div>
+    <p><b>怎么考：</b>填空题「<code>i &lt;- 5; while (i &gt; 2) { i &lt;- i - 1 }</code> 中循环体执行______次」（答：3）；选择、填空考「repeat 至少执行 1 次，必须配 break 才能退出」。</p>
+    <div class="warn"><b>易错点</b> repeat 里忘了写 break 就是死循环，控制台停不下来；while 不能保证「至少执行一次」，需要这个语义时只能选 repeat。</div>
+    <div class="tip"><b>记忆口诀</b> 「repeat 先执行后判断，至少一次；while 先判断后执行，可能零次」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-7" data-sec="ch3-7">
+    <h3>3.7 break 与 next：方向完全相反的两个跳出</h3>
+    <p>人话版：break 是掀桌子走人，整个循环立刻结束；next 是「这一轮不要了」，直接进入下一轮，循环本身还在继续。</p>
+    <ul>
+      <li><code>break</code>：立即跳出整个循环，后面的轮次都不再执行。</li>
+      <li><code>next</code>：跳过本轮循环体内剩余的语句，直接进入下一轮迭代。</li>
+    </ul>
+    <p>这是讲义里的原题，简答题 5 分就考它。请跟着表格逐行推演：</p>
+    <pre class="code"><code>n &lt;- 0
+repeat {
+  n &lt;- n + 2
+  if (n &gt; 7) break
+  if (n == 4) next
+  cat(n, " ")
+}</code></pre>
+    <table class="kb-table"><thead><tr><th>轮次</th><th>执行后 n</th><th>n &gt; 7？</th><th>n == 4？</th><th>动作</th></tr></thead><tbody>
+      <tr><td>1</td><td>2</td><td>否</td><td>否</td><td>cat 打印 2</td></tr>
+      <tr><td>2</td><td>4</td><td>否</td><td>是，执行 next</td><td>跳过 cat，直接下一轮</td></tr>
+      <tr><td>3</td><td>6</td><td>否</td><td>否</td><td>cat 打印 6</td></tr>
+      <tr><td>4</td><td>8</td><td>是，执行 break</td><td>不再判断</td><td>结束整个循环</td></tr>
+    </tbody></table>
+    <div class="out">输出：2  6（cat 的「空格串」前还会自动补一个分隔空格，所以实际是两个空格；考试按 2 6 作答即可）</div>
+    <p>再看 for + next 的版本，真题里 next 与 break 各考过一次：</p>
+    <pre class="code"><code>x &lt;- 0
+for (i in 1:5) {
+  if (i == 3) next       # 第 3 轮跳过，循环继续
+  x &lt;- x + i
+}
+x
+x2 &lt;- 0
+for (i in 1:5) {
+  if (i == 3) break      # 第 3 轮直接结束整个循环
+  x2 &lt;- x2 + i
+}
+x2</code></pre>
+    <table class="kb-table"><thead><tr><th>i</th><th>第一个循环（next）x</th><th>第二个循环（break）x2</th></tr></thead><tbody>
+      <tr><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>2</td><td>3</td><td>3</td></tr>
+      <tr><td>3</td><td>next，x 仍为 3</td><td>break，x2 仍为 3，循环结束</td></tr>
+      <tr><td>4</td><td>3 + 4 = 7</td><td>不执行</td></tr>
+      <tr><td>5</td><td>7 + 5 = 12</td><td>不执行</td></tr>
+    </tbody></table>
+    <div class="out">输出：x 为 [1] 12；x2 为 [1] 3</div>
+    <p>再练一个「只累加偶数」的写法（讲义练习与 C 卷填空同类）：</p>
+    <pre class="code"><code>y &lt;- 0
+for (i in 1:10) {
+  if (i %% 2 != 0) next    # 奇数跳过本轮
+  y &lt;- y + i               # 只有偶数累加
+}
+y</code></pre>
+    <div class="out">输出：[1] 30（2 + 4 + 6 + 8 + 10）</div>
+    <p><b>怎么考：</b>简答题 5 分基本固定——读程序写输出，再问把 <code>next</code> 改成 <code>break</code> 后结果是多少，最后简述两者区别。把本节三段程序亲手推一遍，这 5 分就稳了。</p>
+    <div class="warn"><b>易错点</b> next 会跳过「本轮剩下的所有语句」。如果你把变量更新写在 next 后面，它永远不执行，就会死循环：<code>i &lt;- 1; while (i &lt;= 5) { if (i == 3) next; i &lt;- i + 1 }</code> 中 i 卡在 3 出不去。</div>
+    <div class="warn"><b>易错点</b> 别把两者写反：next 不结束循环，只是「这一轮到此为止」；break 不进入下一轮，而是「整个循环到此为止」。</div>
+    <div class="tip"><b>记忆口诀</b> 「next 跳过这一轮，break 结束整个循环；一个往前跨，一个往外跳」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-8" data-sec="ch3-8">
+    <h3>3.8 apply：按行 / 按列批量计算</h3>
+    <p>人话版：矩阵有很多行和列，要对每一行（或每一列）做同一件事，用 for 写循环又长又慢，<code>apply()</code> 一行就能搞定。</p>
+    <p>格式：<code>apply(X, MARGIN, FUN, ...)</code>。X 是矩阵或数据框；MARGIN 决定方向：<b>1 = 按行，2 = 按列</b>（口诀「1 行 2 列」）；FUN 是要套用的函数；<code>...</code> 里的额外参数会原样传给 FUN，而不是给 apply 自己。</p>
+    <pre class="code"><code>X &lt;- matrix(1:12, nrow = 3)
+X
+apply(X, 1, mean)   # MARGIN = 1：每一行求均值
+apply(X, 2, mean)   # MARGIN = 2：每一列求均值</code></pre>
+    <div class="out">输出：X 为 3 行 4 列（按列填充：第 1 行 1 4 7 10，第 2 行 2 5 8 11，第 3 行 3 6 9 12）<br>apply(X, 1, mean)：5.5 6.5 7.5<br>apply(X, 2, mean)：2 5 8 11</div>
+    <table class="kb-table"><thead><tr><th>写法</th><th>方向</th><th>对谁调用 FUN</th><th>结果长度</th></tr></thead><tbody>
+      <tr><td><code>apply(X, 1, FUN)</code></td><td>按行</td><td>每一行</td><td>行数 nrow(X)</td></tr>
+      <tr><td><code>apply(X, 2, FUN)</code></td><td>按列</td><td>每一列</td><td>列数 ncol(X)</td></tr>
+    </tbody></table>
+    <pre class="code"><code>X &lt;- matrix(1:6, nrow = 2)
+apply(X, 2, sum)                      # 列和：1+2，3+4，5+6
+apply(matrix(1:8, nrow = 2), 1, max)  # 行最大值
+Y &lt;- matrix(1:24, 4, 6)
+apply(Y, 1, mean)                     # 真题：4 行 6 列求行均值</code></pre>
+    <div class="out">输出：[1] 3 7 11；[1] 7 8；[1] 11 12 13 14</div>
+    <p>带缺失值时，<code>max</code> 的 <code>na.rm = TRUE</code> 要写在 apply 的后面，它会被 <code>...</code> 转交给 <code>max</code>：</p>
+    <pre class="code"><code>X &lt;- matrix(1:6, nrow = 2)
+X[1, 2] &lt;- NA
+apply(X, 1, max)                 # 第 1 行含 NA，结果就是 NA
+apply(X, 1, max, na.rm = TRUE)   # na.rm 传给了 max</code></pre>
+    <div class="out">输出：[1] NA 6；[1] 5 6</div>
+    <p>FUN 也可以是自定义的匿名函数：</p>
+    <pre class="code"><code>X &lt;- matrix(1:4, nrow = 2)
+apply(X, 1, function(x) sum(x^2))   # 每一行的平方和</code></pre>
+    <div class="out">输出：[1] 10 20（第 1 行 1²+3²，第 2 行 2²+4²）</div>
+    <div class="tip"><b>技巧</b> 行和、列和有专用快车道：<code>rowSums(X)</code>、<code>colSums(X)</code>，均值对应 <code>rowMeans()</code>、<code>colMeans()</code>；考试两种写法都认。</div>
+    <div class="warn"><b>易错点</b> 方向写反是最高频失分点：求行均值要写 <code>apply(X, 1, mean)</code>，写成 <code>apply(X, 2, mean)</code> 得到的是列均值（B 卷简答题就给了这段错误程序让你改）。</div>
+    <div class="warn"><b>易错点</b> <code>na.rm = TRUE</code> 不是 apply 自己的参数，而是通过 <code>...</code> 交给 FUN（这里是 max）的参数，必须写在 FUN 之后：<code>apply(X, 1, max, na.rm = TRUE)</code>。</div>
+    <p><b>怎么考：</b>选择题算 apply 的输出；填空题问「MARGIN = 1 表示对什么操作」；简答题改错；程序设计题用 apply 按行算总分和平均分。</p>
+  </div>
+
+  <div class="kb-section" id="ch3-9" data-sec="ch3-9">
+    <h3>3.9 lapply 与 sapply：一个恒返回 list，一个尽量简化</h3>
+    <p>人话版：<code>lapply</code> 把 X 的每个元素拿出来挨个调用 FUN，结果装进一个 list 返回——<b>一定返回 list</b>。<code>sapply</code> 干同样的活，最后「能简化就简化」：结果长度都为 1 就变向量，长度相同就变矩阵，简化不了才退回 list。</p>
+    <pre class="code"><code>lapply(1:3, function(x) x^2)    # 结果一定是 list
+sapply(1:3, function(x) x^2)    # 结果尽量简化为向量</code></pre>
+    <div class="out">输出：lapply 为 [[1]] 1、[[2]] 4、[[3]] 9（list）；sapply 为 [1] 1 4 9（数值向量）</div>
+    <p>真题考法：给一个矩阵，问 lapply 返回什么类型。矩阵会被「按列拉直」当成 4 个元素逐个处理：</p>
+    <pre class="code"><code>X &lt;- matrix(1:4, nrow = 2)
+lapply(X, function(z) z^2)
+sapply(X, function(z) z^2)</code></pre>
+    <div class="out">输出：lapply 是长度为 4 的 list（1、4、9、16）；sapply 是数值向量 [1] 1 4 9 16</div>
+    <p>sapply 能简化成矩阵的例子：</p>
+    <pre class="code"><code>sapply(1:2, function(x) c(平方 = x^2, 立方 = x^3))</code></pre>
+    <div class="out">输出：2 行 2 列的矩阵，两行名为「平方」「立方」，两列依次对应 x = 1 与 x = 2：平方一行是 1 4，立方一行是 1 8</div>
+    <p>作用在带名字的列表上，结果也会带名字：</p>
+    <pre class="code"><code>sapply(list(a = 1:3, b = 4:6), sum)</code></pre>
+    <div class="out">输出：a 为 6、b 为 15 的命名数值向量（1+2+3 = 6，4+5+6 = 15）</div>
+    <p>批量读文件也常用它：<code>lapply(files, read.csv)</code> 一次读入多个文件，返回一个 list（第 4 章编程题的常见起点）。</p>
+    <p><b>怎么考：</b>选择题辨析返回值类型（「lapply 返回向量」是经典错误选项）；编程题用 sapply 批量转换或分组汇总。</p>
+    <div class="warn"><b>易错点</b> lapply 永远返回 list，哪怕 FUN 只返回一个数字；选项里说它「返回数值向量」一定是错的。</div>
+    <div class="warn"><b>易错点</b> sapply 只是「尽量」简化：各元素长度不一致、或类型没法统一时，它仍然返回 list，所以不能断言 sapply 一定给向量。</div>
+    <div class="tip"><b>记忆口诀</b> 「lapply 是 list 保险箱，sapply 能简就简；看返回值类型先想输入的形状」。</div>
+  </div>
+
+  <div class="kb-section" id="ch3-10" data-sec="ch3-10">
+    <h3>本章速查表</h3>
+    <table class="kb-table"><thead><tr><th>语法 / 函数</th><th>作用</th><th>关键点与默认值</th></tr></thead><tbody>
+      <tr><td><code>f &lt;- function(形参) { 函数体 }</code></td><td>定义函数</td><td>无参也要写 ()；调用写 <code>f(实参)</code></td></tr>
+      <tr><td><code>function(x, k = 2)</code></td><td>默认参数</td><td>调用时省略该参数才取默认值</td></tr>
+      <tr><td><code>return(值)</code></td><td>显式返回</td><td>立即结束函数，后面的语句不执行</td></tr>
+      <tr><td>省略 return</td><td>隐式返回</td><td>返回最后一个表达式的值；末句是赋值则结果不可见</td></tr>
+      <tr><td><code>if (条件) ... else ...</code></td><td>单值分支</td><td>条件须长度 1；<code>} else {</code> 必须同行</td></tr>
+      <tr><td><code>ifelse(条件向量, a, b)</code></td><td>向量化分支</td><td>返回等长向量，可嵌套</td></tr>
+      <tr><td><code>switch(EXPR, 名 = 值, 默认)</code></td><td>按名字多选一</td><td>无匹配且无兜底时返回 NULL</td></tr>
+      <tr><td><code>for (i in x) { }</code></td><td>按元素遍历</td><td>x 可为数值、字符、逻辑向量或列表</td></tr>
+      <tr><td><code>while (条件) { }</code></td><td>先判断后执行</td><td>可能一次都不执行</td></tr>
+      <tr><td><code>repeat { ... }</code></td><td>先执行后判断</td><td>至少执行 1 次，必须配 break</td></tr>
+      <tr><td><code>break</code></td><td>跳出整个循环</td><td>循环到此结束</td></tr>
+      <tr><td><code>next</code></td><td>跳过本轮剩余语句</td><td>直接进入下一轮，循环继续</td></tr>
+      <tr><td><code>apply(X, MARGIN, FUN, ...)</code></td><td>按行 / 按列批量计算</td><td>1 行、2 列；<code>...</code> 传给 FUN</td></tr>
+      <tr><td><code>lapply(X, FUN)</code></td><td>逐元素处理</td><td>恒返回 list</td></tr>
+      <tr><td><code>sapply(X, FUN)</code></td><td>逐元素处理并简化</td><td>simplify 默认 TRUE，尽量给向量 / 矩阵</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="kb-section" id="ch3-11" data-sec="ch3-11">
+    <h3>自测清单</h3>
+    <p>逐条打勾，打不上的回到对应小节再读一遍：</p>
+    <ul>
+      <li>我能用 <code>function(形参, 默认值)</code> 定义一个函数并正确调用（3.1）。</li>
+      <li>我能说出 return 与隐式返回的区别，并判断「末句是赋值」时会发生什么（3.2）。</li>
+      <li>我能写 if / else if / else 从高到低判断等级，并知道 <code>}</code> 和 <code>else</code> 要写在同一行（3.3）。</li>
+      <li>我能用 <code>ifelse()</code> 给整列成绩打「及格 / 不及格」标签（3.4）。</li>
+      <li>我能预测 <code>switch()</code> 的返回值，知道无匹配且无兜底时返回 NULL（3.4）。</li>
+      <li>我能写出 for / while / repeat 三种循环，并说出「repeat 至少 1 次、while 可能 0 次」（3.5、3.6）。</li>
+      <li>我能手推带 break 与 next 的循环输出：<code>2 6</code>、<code>12</code>、<code>3</code>、<code>30</code> 这些结果不看答案也算得对（3.7）。</li>
+      <li>我能解释「next 写在变量更新之前会死循环」（3.7）。</li>
+      <li>我牢记 MARGIN：1 是行、2 是列，并会算 <code>apply(X, 1, mean)</code> 与 <code>apply(X, 2, sum)</code>（3.8）。</li>
+      <li>我知道 <code>na.rm = TRUE</code> 通过 <code>...</code> 传给 FUN，不是 apply 的参数（3.8）。</li>
+      <li>我能区分 lapply（恒返回 list）与 sapply（尽量简化为向量 / 矩阵）（3.9）。</li>
+      <li>我能把「函数 + ifelse + apply」组合成一段完整的成绩汇总程序（3.2、3.4、3.8）。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="chapter" id="ch4" data-chapter="4">
+  <header class="chapter-head">
+    <div class="chapter-kicker">第 4 章 · 数据的输入输出</div>
+    <h2>数据的输入输出</h2>
+    <p class="chapter-lead">本章解决「数据怎么进来、结果怎么出去」：用 read.table / read.csv 把磁盘上的表格读成数据框，用 write.table / write.csv 把数据框写成文件，用 sink() + cat() 把运行日志写进文本。本章在试卷中约 9–15 分：选择题常考 read.table 的参数组合、read.csv 的等价写法、write.csv 的默认行为（每题 3 分）；填空题常考 sink 的 append、write.csv 的 row.names（每题 3 分）；程序设计 20 分也常以「批量读入 CSV → 计算 → 写出并记日志」的形式出现。</p>
+    <div class="chapter-meta">
+      <span class="meta-pill">预计 80 分钟</span>
+      <span class="meta-pill">考点：read.table / read.csv、write.table / write.csv、sink + cat</span>
+    </div>
+  </header>
+
+  <div class="kb-section" id="ch4-1" data-sec="ch4-1">
+    <h3>4.1 先找对文件：工作目录与三类输入输出</h3>
+    <p>人话版：R 读文件时先看「当前工作目录」里有没有这个文件，不在就写全路径。工作目录用 <code>getwd()</code> 查看、<code>setwd()</code> 设置，路径里的斜杠写 <code>/</code> 或双反斜杠 <code>\\</code>。</p>
+    <pre class="code"><code>getwd()                          # 查看当前工作目录
+setwd("D:/rcode")                # 设置工作目录
+read.csv("score.csv")            # 文件就在 D:/rcode 里，只写文件名
+read.csv("D:/rcode/score.csv")   # 也可以写全路径</code></pre>
+    <div class="out">输出：getwd() 打印当前目录字符串（如 [1] "D:/Rwork"）；setwd() 本身不打印；两条 read.csv 读到同一个数据框</div>
+    <p>三类常用输入，按数据形状选：</p>
+    <ul>
+      <li><code>scan()</code>：读「一个向量」，可从键盘或文本文件读，如 <code>scan("x.txt")</code>。</li>
+      <li><code>read.table()</code> / <code>read.csv()</code>：读「二维表」，返回数据框，是本章重点。</li>
+      <li><code>readLines()</code>：把文本文件按行读成字符向量（非结构化文本用）。</li>
+    </ul>
+    <p>输出端：<code>write.table()</code> / <code>write.csv()</code> 写数据框；<code>sink() + cat()</code> 写日志；<code>write()</code> 写单个向量。</p>
+    <div class="tip"><b>技巧</b> 拿到一个数据文件先问三件事：第 1 行是不是列名？字段之间用什么分隔？缺失值写成什么？答案正好对应 header、sep、na.strings 三个参数。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-2" data-sec="ch4-2">
+    <h3>4.2 read.table：默认 header = FALSE 是第一个坑</h3>
+    <p>基本形式：<code>read.table(file, header = FALSE, sep = "", ...)</code>，返回一个<b>数据框</b>。三个默认值要背下来：<code>header = FALSE</code>（第 1 行不当列名）、<code>sep = ""</code>（空白，空格或制表符都算）、<code>na.strings = "NA"</code>。</p>
+    <p>假设 <code>data1.txt</code> 的内容是（空格分隔、第一行是列名）：</p>
+    <pre class="code"><code>Age Weight Height Gender
+18 65 150 F
+21 68 160 M
+45 65 180 M
+54 69 205 M</code></pre>
+    <pre class="code"><code>x &lt;- read.table("data1.txt", header = TRUE)   # 首行作列名
+names(x)
+x$Age</code></pre>
+    <div class="out">输出：[1] "Age" "Weight" "Height" "Gender"；[1] 18 21 45 54</div>
+    <p>如果漏写 <code>header = TRUE</code>，首行会被当成第一条数据，列名自动变成 V1、V2……：</p>
+    <pre class="code"><code>y &lt;- read.table("data1.txt")   # 默认 header = FALSE
+names(y)</code></pre>
+    <div class="out">输出：[1] "V1" "V2" "V3" "V4"</div>
+    <p><b>怎么考：</b>选择题给一段文件说明，让你选 read.table 的参数组合——「逗号分隔、第一行是列名」就选 <code>read.table("d.csv", sep = ",", header = TRUE)</code>（A 卷原题）。</p>
+    <div class="warn"><b>易错点</b> read.table 的 header 默认是 <b>FALSE</b>，read.csv 的 header 默认是 <b>TRUE</b>，两个函数的默认值相反，选择题最爱在这里挖坑。</div>
+    <div class="tip"><b>记忆口诀</b> 「read.table：header 先否定（FALSE）、sep 是空白、na.strings 带 s」。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-3" data-sec="ch4-3">
+    <h3>4.3 read.table 五个常用参数：sep / col.names / row.names / skip / na.strings</h3>
+    <p>用 <code>score.csv</code> 举例（逗号分隔，首行是列名）：</p>
+    <pre class="code"><code>id,name,score
+1,张三,85
+2,李四,92
+3,王五,78</code></pre>
+    <table class="kb-table"><thead><tr><th>参数</th><th>作用</th><th>典型写法</th></tr></thead><tbody>
+      <tr><td><code>sep</code></td><td>字段分隔符，逗号文件用 ","，分号文件用 ";"，默认空白</td><td><code>read.table("score.csv", header = TRUE, sep = ",")</code></td></tr>
+      <tr><td><code>col.names</code></td><td>自己指定列名（文件没有列名或想改名时用）</td><td><code>col.names = c("id", "name", "score")</code></td></tr>
+      <tr><td><code>row.names</code></td><td><code>row.names = 1</code> 把第 1 列当行名，它不再算数据列</td><td><code>read.table(..., row.names = 1)</code></td></tr>
+      <tr><td><code>skip</code></td><td>跳过文件开头 k 行（如说明文字）再读</td><td><code>skip = 2</code></td></tr>
+      <tr><td><code>na.strings</code></td><td>哪些字符串算缺失值（<b>复数 s</b>）</td><td><code>na.strings = c("NA", "-")</code></td></tr>
+    </tbody></table>
+    <pre class="code"><code>d &lt;- read.table("score.csv", header = TRUE, sep = ",")
+d$score
+d2 &lt;- read.table("score.csv", header = TRUE, sep = ",", row.names = 1)
+rownames(d2)
+d3 &lt;- read.table("score.csv", skip = 1, sep = ",",
+                 col.names = c("id", "name", "score"))
+names(d3)</code></pre>
+    <div class="out">输出：[1] 85 92 78；[1] "1" "2" "3"；[1] "id" "name" "score"</div>
+    <p><code>skip</code> 用来跳过文件开头的说明行。例如 <code>score2.csv</code> 前两行是说明文字、第 3 行才是列名，则写 <code>read.table("score2.csv", header = TRUE, sep = ",", skip = 2)</code>。缺失值与类型控制：</p>
+    <pre class="code"><code># score_na.csv 中有一行的 score 写成 "-"
+d &lt;- read.csv("score_na.csv", na.strings = c("NA", "-"))
+sum(is.na(d$score))
+# 学号要保留前导 0，必须声明为字符型
+d &lt;- read.csv("students.csv", colClasses = c(学号 = "character"))
+d$学号</code></pre>
+    <div class="out">输出：[1] 1；[1] "001" "002"（不声明 colClasses 会变成数字 1、2）</div>
+    <p><b>怎么考：</b>填空题问某个参数怎么写（如「第 1 行是列名用 header」）；编程题给 CSV 让写读入语句，参数漏掉会直接扣分。</p>
+    <div class="warn"><b>易错点</b> 读入用 <code>na.strings</code>（复数），写出用 <code>na</code>（单数）；写成 <code>na.string = "-"</code> 会报 <code>unused argument</code>。</div>
+    <div class="warn"><b>易错点</b> 用了 <code>row.names = 1</code> 之后第 1 列已经变成行名，<code>d2$id</code> 会返回 NULL，要用 <code>rownames(d2)</code> 取。</div>
+    <div class="tip"><b>记忆口诀</b> 「读入 na.strings 带 s（多），写出 na 不带 s（少）」。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-4" data-sec="ch4-4">
+    <h3>4.4 read.csv 与 read.table 的等价关系、中文编码</h3>
+    <p>人话版：<code>read.csv()</code> 就是「已经帮你把参数调好」的 read.table——默认 <code>header = TRUE</code>、<code>sep = ","</code>、<code>dec = "."</code>，所以读普通逗号 CSV 直接用它最省事。</p>
+    <p>等价写法（必背，C 卷选择题原题）：</p>
+    <pre class="code"><code>read.csv("d.csv")
+# 完全等价于：
+read.table("d.csv", header = TRUE, sep = ",")</code></pre>
+    <div class="out">输出：两条语句读出来的都是同一个数据框（列名相同、取值相同、类型相同）</div>
+    <p>验证两条语句读到的东西一样：</p>
+    <pre class="code"><code>d1 &lt;- read.csv("score.csv")
+d2 &lt;- read.table("score.csv", header = TRUE, sep = ",")
+names(d1); d1$score
+names(d2); d2$score</code></pre>
+    <div class="out">输出：d1 与 d2 的列名都是 [1] "id" "name" "score"，d1$score 与 d2$score 都是 [1] 85 92 78</div>
+    <p>文件里有中文、读出来乱码时，加 <code>fileEncoding</code>：</p>
+    <pre class="code"><code>d &lt;- read.csv("score_gbk.csv", fileEncoding = "GBK")     # Windows 常见编码
+d &lt;- read.csv("score_utf8.csv", fileEncoding = "UTF-8")   # UTF-8 文件</code></pre>
+    <div class="out">输出：列名正常显示为 "id" "姓名" "成绩"（不加 fileEncoding 可能是乱码）</div>
+    <p>另外两个常用控制：<code>stringsAsFactors</code>（R 4.0 起默认 FALSE，字符列不再自动转因子）、<code>colClasses</code>（指定每列类型，如把学号固定成字符型）。</p>
+    <p><b>怎么考：</b>选择题给文件特征问「用哪条语句能正确读入」，或给 read.csv 问等价写法；填空题可能问编码参数名 fileEncoding。</p>
+    <div class="warn"><b>易错点</b> read.csv 默认 <code>header = TRUE</code>，但 read.table 默认 FALSE；考试问「read.csv 等价于哪条 read.table」，漏掉 header = TRUE 或 sep = "," 的选项都是错的。</div>
+    <div class="tip"><b>记忆口诀</b> 「read.csv = read.table + header=TRUE + sep=','」；再记 read.csv 的小数点默认是 "."。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-5" data-sec="ch4-5">
+    <h3>4.5 write.table：写出数据框的总开关</h3>
+    <p>基本形式：<code>write.table(x, file, quote = TRUE, sep = " ", na = "NA", append = FALSE, row.names = TRUE, col.names = TRUE)</code>。默认行为：写行号、写表头、空格分隔、字符加双引号、覆盖同名文件。</p>
+    <pre class="code"><code>d &lt;- data.frame(id = 1:2, name = c("张三", "李四"), score = c(85, 92))
+write.table(d, "out.txt", row.names = FALSE)</code></pre>
+    <div class="out">out.txt 内容：<br>"id" "name" "score"<br>1 "张三" 85<br>2 "李四" 92</div>
+    <p>组合参数就能写出干净的 CSV（这也是编程题里不用 write.csv 时的写法）：</p>
+    <pre class="code"><code>write.table(d, "out2.csv", sep = ",", row.names = FALSE, quote = FALSE)</code></pre>
+    <div class="out">out2.csv 内容：<br>id,name,score<br>1,张三,85<br>2,李四,92</div>
+    <p>追加写入：第一次覆盖并写表头，第二次设 <code>append = TRUE</code> 且 <code>col.names = FALSE</code>（否则每追加一次就多一行表头）：</p>
+    <pre class="code"><code>write.table(d, "out2.csv", sep = ",", row.names = FALSE, quote = FALSE)
+write.table(d, "out2.csv", sep = ",", row.names = FALSE, quote = FALSE,
+            append = TRUE, col.names = FALSE)</code></pre>
+    <div class="out">out2.csv 最终是 1 行表头 + 4 行数据</div>
+    <p>缺失值：写出用 <code>na = "NA"</code>（单数），想写空字符串就 <code>na = ""</code>。</p>
+    <p><b>怎么考：</b>选择题问某条 write.table 语句写出什么样的文件（E 卷原题）；编程题固定要求「用 write.csv 写出、不含行名」。</p>
+    <div class="warn"><b>易错点</b> write.table 默认 <code>row.names = TRUE</code>，会在文件里多写一列行号；要「不含行名」必须显式写 <code>row.names = FALSE</code>。</div>
+    <div class="warn"><b>易错点</b> 追加时忘写 <code>col.names = FALSE</code>，表头会一遍遍重复，文件就不能用了。</div>
+    <div class="tip"><b>技巧</b> 记参数名：读是 <code>na.strings</code>（复数），写是 <code>na</code>（单数）；读是 <code>header</code>，写是 <code>col.names</code>。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-6" data-sec="ch4-6">
+    <h3>4.6 write.csv：默认写行名，append 改不了</h3>
+    <p>人话版：write.csv 是「写 CSV 的官方模板」，默认 <code>sep = ","</code>、<code>row.names = TRUE</code>、<code>quote = TRUE</code>，并且 <b>append 固定为 FALSE，不能调</b>——想追加只能换 write.table。</p>
+    <pre class="code"><code>d &lt;- data.frame(id = 1:2, name = c("张三", "李四"), score = c(85, 92))
+write.csv(d, "out.csv")</code></pre>
+    <div class="out">out.csv 内容（多一列行号，首行第一格为空）：<br>"","id","name","score"<br>"1",1,"张三",85<br>"2",2,"李四",92</div>
+    <p>想让文件干净，写出时加 <code>row.names = FALSE</code>：</p>
+    <pre class="code"><code>write.csv(d, "out.csv", row.names = FALSE)</code></pre>
+    <div class="out">out.csv 内容：<br>"id","name","score"<br>1,"张三",85<br>2,"李四",92</div>
+    <table class="kb-table"><thead><tr><th>对比项</th><th>write.table</th><th>write.csv</th></tr></thead><tbody>
+      <tr><td>默认分隔符 sep</td><td>空格 " "</td><td>逗号 ","</td></tr>
+      <tr><td>默认写行名 row.names</td><td>TRUE</td><td>TRUE</td></tr>
+      <tr><td>append 追加</td><td>可设 append = TRUE</td><td>不能改（给 TRUE 会警告 attempt to set 'append' ignored，文件仍被覆盖）</td></tr>
+      <tr><td>适用场景</td><td>通用写文件、需要追加时</td><td>写标准 CSV（记得 row.names = FALSE）</td></tr>
+    </tbody></table>
+    <p><b>怎么考：</b>选择题直接问「关于 write.csv 哪项正确」——讲义原题答案是「默认写出行名列」；填空题问 <code>write.csv(df, "d.csv", ______ = FALSE)</code> 不写行名（填 row.names）。</p>
+    <div class="warn"><b>易错点</b> 以为 write.csv 默认不写行名——它<b>默认写</b>！所以编程题要求「不含行名」时必须写 <code>write.csv(res, out, row.names = FALSE)</code>，漏掉就多一列行号。</div>
+    <div class="warn"><b>易错点</b> 想给 CSV 追加内容时写 <code>write.csv(..., append = TRUE)</code>，R 只给一个 warning（attempt to set 'append' ignored），文件仍被覆盖。正确做法是改用 <code>write.table(..., append = TRUE)</code>。</div>
+    <div class="tip"><b>记忆口诀</b> 「write.csv 三件套：逗号、带行名、不可追加；要追加换 write.table」。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-7" data-sec="ch4-7">
+    <h3>4.7 sink() + cat()：把输出和日志写进文件</h3>
+    <p>人话版：cat 负责把内容拼成一行输出，sink 负责把接下来控制台的所有输出改道到文件。两者配成一对：<code>sink(f)</code> 开始、<code>sink()</code> 关闭。</p>
+    <ul>
+      <li><code>cat(...)</code>：默认用空格分隔各参数，<b>不自动换行</b>，要换行自己写 <code>"\n"</code>。</li>
+      <li><code>sink(file)</code>：开启重定向，之后的 cat、print 输出都写进文件，控制台不再显示。</li>
+      <li><code>sink(file, append = TRUE)</code>：续写，不覆盖原文件。</li>
+      <li><code>sink(file, split = TRUE)</code>：文件和屏幕同时输出。</li>
+      <li><code>sink()</code>：关闭重定向，恢复控制台输出（必须成对，否则后面全进文件）。</li>
+    </ul>
+    <pre class="code"><code>cat("Hello, ", "World!")    # 两个参数之间自动加一个空格
+cat("\n")
+cat("a", "b")</code></pre>
+    <div class="out">输出：Hello,  World!（"Hello, " 自带一个空格，cat 再补一个分隔空格，共 2 个空格）<br>a b</div>
+    <pre class="code"><code>sink("log.txt")
+cat("平均值 =", mean(1:10), "\n")
+cat("第二行\n")
+sink()                       # 必须成对关闭</code></pre>
+    <div class="out">log.txt 内容：<br>平均值 = 5.5<br>第二行</div>
+    <pre class="code"><code>sink("log.txt", append = TRUE)      # 追加到已有文件末尾
+cat("已处理", 3, "个文件\n")
+sink()
+sink("log.txt", split = TRUE)       # 同时显示在控制台和文件里
+cat("这条两边都能看到\n")
+sink()</code></pre>
+    <div class="out">log.txt 追加内容：已处理 3 个文件；split = TRUE 时 cat 的内容同时出现在屏幕和 log.txt</div>
+    <p>真题重现（E 卷简答题）：下面程序跑完后控制台看不到「结束」，为什么？</p>
+    <pre class="code"><code>sink("result.txt")
+cat("平均值 =", mean(1:10), "\n")
+cat("第二行\n")
+print("结束")          # 忘了写 sink() 关闭</code></pre>
+    <div class="out">原因：sink 没有关闭，print("结束") 也被写进了 result.txt，所以控制台不显示。<br>result.txt 内容：<br>平均值 = 5.5<br>第二行<br>[1] "结束"</div>
+    <p><b>怎么考：</b>选择题问某个 sink 片段的作用（覆盖、追加、还是只在控制台显示）；填空题问「追加写应写 <code>sink("out.txt", ______ = TRUE)</code>」（填 append）；简答题改错（缺 sink()）。</p>
+    <div class="warn"><b>易错点</b> sink() 必须成对关闭。忘了写 <code>sink()</code>，后面所有控制台输出（包括 print、计算结果）都会静默写进文件，排查很久才发现。</div>
+    <div class="warn"><b>易错点</b> cat 不会自动换行：连着几次 cat 会黏在同一行；要换行必须显式写 <code>"\n"</code>。</div>
+    <div class="tip"><b>记忆口诀</b> 「sink 开、cat 写、sink 关」三件套；追加加 append，双显加 split。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-8" data-sec="ch4-8">
+    <h3>4.8 综合流程：批量读入 → 汇总 → 写出 + 日志（20 分编程题模板）</h3>
+    <p>人话版：编程题最爱「同一目录下有 bj.csv、sh.csv、gz.csv，每个文件含 date、temp 两列，请写函数汇总各城市最高温与平均温，写出 report.csv，并记一条日志」。这正好把本章三个技能串起来：read.csv 读、write.csv 写、sink + cat 记日志。</p>
+    <pre class="code"><code>read_one &lt;- function(f) {
+  d &lt;- read.csv(f)                        # 默认 header = TRUE、sep = ","
+  c(最高温 = max(d$temp), 平均温 = mean(d$temp))
+}
+write_log &lt;- function(n, file = "log.txt") {
+  sink(file, append = TRUE)               # 追加，不覆盖旧日志
+  cat("已处理", n, "个文件\n")
+  sink()                                  # 必须成对关闭
+}
+temp_report &lt;- function(files, out = "report.csv") {
+  st &lt;- t(sapply(files, read_one))        # 每个文件一行：最高温、平均温
+  res &lt;- data.frame(城市 = files,
+                    最高温 = st[, "最高温"],
+                    平均温 = st[, "平均温"])
+  write.csv(res, out, row.names = FALSE)  # 不含行名
+  write_log(length(files))
+  return(res)                             # 返回汇总数据框
+}
+temp_report(c("bj.csv", "sh.csv", "gz.csv"))</code></pre>
+    <div class="out">输出：返回 3 行 3 列的数据框（城市、最高温、平均温）；report.csv 不含行号列；log.txt 内容为「已处理 3 个文件」</div>
+    <ul>
+      <li><code>sapply(files, read_one)</code> 把每个文件算出的 2 个值按列拼成 2×3 矩阵，<code>t()</code> 转置成 3×2，正好每行对应一个文件。</li>
+      <li>三个小函数各管一件事，编程题第 (2) 问「哪些功能可分装成函数」就答它们。</li>
+      <li>写出、记日志、返回值三步都不能漏，评分点通常各占一部分。</li>
+    </ul>
+    <div class="warn"><b>易错点</b> 写报告时忘 <code>row.names = FALSE</code>、写日志时忘关闭 <code>sink()</code>，是这道题最常见的两个扣分点。</div>
+    <div class="tip"><b>技巧</b> 编程题按「读入 → 计算 → 输出」分三段写，每段包成小函数；先保证能跑通，再补日志和返回值。</div>
+  </div>
+
+  <div class="kb-section" id="ch4-9" data-sec="ch4-9">
+    <h3>本章速查表</h3>
+    <table class="kb-table"><thead><tr><th>函数</th><th>作用与默认值</th></tr></thead><tbody>
+      <tr><td><code>read.table(file, header = FALSE, sep = "")</code></td><td>读二维表为数据框；默认首行不是列名、空白分隔、na.strings = "NA"</td></tr>
+      <tr><td><code>read.csv(file)</code></td><td>读 CSV；默认 header = TRUE、sep = ","、dec = "."</td></tr>
+      <tr><td><code>read.csv("d.csv")</code></td><td>等价于 <code>read.table("d.csv", header = TRUE, sep = ",")</code></td></tr>
+      <tr><td><code>header</code></td><td>第 1 行是否为列名；read.table 默认 FALSE，read.csv 默认 TRUE</td></tr>
+      <tr><td><code>sep</code></td><td>字段分隔符；逗号 ","、分号 ";"、默认空白</td></tr>
+      <tr><td><code>col.names</code></td><td>自己指定列名</td></tr>
+      <tr><td><code>row.names = 1</code></td><td>读入时把第 1 列当行名，该列不再是数据列</td></tr>
+      <tr><td><code>skip = k</code></td><td>跳过文件开头 k 行再读</td></tr>
+      <tr><td><code>na.strings</code></td><td>读入时哪些字符串算缺失（复数 s）</td></tr>
+      <tr><td><code>fileEncoding = "UTF-8"</code></td><td>读中文文件时指定编码，防乱码</td></tr>
+      <tr><td><code>write.table(x, file, sep = " ", row.names = TRUE, col.names = TRUE)</code></td><td>通用写出；默认带行号、带表头、空格分隔、字符加引号；append 可设 TRUE</td></tr>
+      <tr><td><code>write.csv(x, file, row.names = TRUE)</code></td><td>写 CSV；默认逗号分隔、写行名；append 固定 FALSE 不可改</td></tr>
+      <tr><td>写出的缺失值参数 <code>na</code></td><td>单数，默认 "NA"（读入是 na.strings 复数）</td></tr>
+      <tr><td><code>sink(file)</code> / <code>sink()</code></td><td>开启 / 关闭输出重定向，必须成对</td></tr>
+      <tr><td><code>sink(file, append = TRUE)</code></td><td>追加写日志；<code>split = TRUE</code> 则屏幕与文件同时输出</td></tr>
+      <tr><td><code>cat(..., "\n")</code></td><td>拼接输出，默认空格分隔、不自动换行</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="kb-section" id="ch4-10" data-sec="ch4-10">
+    <h3>自测清单</h3>
+    <p>逐条打勾，打不上的回到对应小节再读一遍：</p>
+    <ul>
+      <li>我能说出 read.table 的三个默认值：header = FALSE、sep = 空白、na.strings = "NA"（4.2）。</li>
+      <li>我能写出「逗号分隔、第一行是列名」的读入语句，并知道漏写 header = TRUE 会得到 V1、V2 这样的列名（4.2）。</li>
+      <li>我会用 sep、col.names、row.names、skip 读一个格式不规整的文件（4.3）。</li>
+      <li>我记住「读入用 na.strings（复数），写出用 na（单数）」（4.3、4.5）。</li>
+      <li>我能默写 read.csv 与 read.table 的等价写法（4.4）。</li>
+      <li>我知道中文文件乱码要加 fileEncoding，Windows 常见 GBK、跨平台常用 UTF-8（4.4）。</li>
+      <li>我能用 write.table 写出空格分隔或逗号分隔的文件，并去掉行号（4.5）。</li>
+      <li>我知道 write.csv 默认会写行名，必须加 row.names = FALSE 才干净（4.6）。</li>
+      <li>我知道 write.csv 的 append 不能改，追加要用 write.table(append = TRUE)（4.6）。</li>
+      <li>我能写出 sink → cat → sink 的三件套，并用 append = TRUE、split = TRUE 控制追加与双显（4.7）。</li>
+      <li>我能解释「忘记 sink() 关闭会导致后续输出全部进文件」（4.7）。</li>
+      <li>我能把「批量读入 → 计算 → write.csv 写出（不含行名）→ sink + cat 记日志 → 返回数据框」串成完整函数（4.8）。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="chapter" id="ch5" data-chapter="5">
+  <header class="chapter-head">
+    <div class="chapter-kicker">第 5 章 · 核心</div>
+    <h2>数据预处理</h2>
+    <p class="chapter-lead">本章考「会不会按条件改数据、会不会分组、会不会拆字符串」。5 套卷里每套都有选择题、填空题直接考本章（cut 的区间与编码、nchar/substring、strsplit、grep/gsub、正则提取），简答题的「特征提取→子集提取→重编码」15 分题和程序设计 20 分题也几乎每次都要用本章的函数，合计 30 分以上，是全书分值最高、最容易出难题的一章。复习顺序：先练逻辑重编码和 cut，再练 subset/split，最后把字符串与正则的四件套（strsplit、grep/gsub、gregexpr+regmatches）练成固定套路。</p>
+    <div class="chapter-meta">
+      <span class="meta-pill">预计 150 分钟</span>
+      <span class="meta-pill">考点：重编码 · cut · 子集与分组 · 字符串 · 正则</span>
+    </div>
+  </header>
+
+  <div class="kb-section" id="ch5-1" data-sec="ch5-1">
+    <h3>5.1 逻辑重编码：让 TRUE/FALSE 变成 1、2、3</h3>
+    <p><b>重编码（recode）</b>就是把原来的变量值换成新值：把连续变量变成分组变量、把数字码换成文字标签、把多个类别合并成少数几类。考试最常用的方法是「逻辑判断式编码」，因为一行代码就能处理整列，不用循环。</p>
+    <h4>第一步：逻辑值可以直接当数字用</h4>
+    <p>R 里 <code>TRUE</code> 参与算术运算时等于 1，<code>FALSE</code> 等于 0。所以「满足条件的个数」就是逻辑向量求和：</p>
+    <pre class="code"><code>x &lt;- c(TRUE, FALSE, TRUE)
+x + 1
+sum(x)
+score &lt;- c(55, 62, 78, 85, 91, 100)
+sum(score &gt;= 60)
+mean(score &gt;= 60)</code></pre>
+    <div class="out">输出：x + 1 为 2 1 2；sum(x) 为 2；sum(score &gt;= 60) 为 5（6 人里 5 人及格）；mean(score &gt;= 60) 为 0.8333333（及格率）。</div>
+    <h4>第二步：逻辑条件累加分段</h4>
+    <p>把若干个逐级升高的条件相加，再加 1，就得到组号。这是本章第一个必背格式：</p>
+    <pre class="code"><code>code &lt;- 1 + (score &gt;= 60) + (score &gt;= 80) + (score &gt;= 90)</code></pre>
+    <div class="out">输出：1 2 2 3 4 4。因为 score 为 55、62、78、85、91、100：55 一个条件都不满足得 1；62、78 只满足「≥60」得 2；85 满足前两个得 3；91、100 三个都满足得 4。</div>
+    <p><b>规则</b>：阈值必须<b>递增</b>（60 → 80 → 90），并且每个条件都要用括号括起来；条件向量与输入向量等长，相加后仍是等长数值向量，每个元素就是它的组号。</p>
+    <h4>第三步：数字码映射成文字标签</h4>
+    <pre class="code"><code>labels &lt;- c("差", "中", "良", "优")
+level &lt;- labels[code]
+level</code></pre>
+    <div class="out">输出："差" "中" "中" "良" "优" "优"。原理：标签向量按组号顺序排好，用方括号按 code 取元素，第 1 个条件为「差」，第 4 个为「优」。</div>
+    <p>若要得到因子（factor），可以 <code>factor(labels[code], levels = labels)</code>；讲义里的另一个办法是先 <code>as.factor(code)</code> 再用 <code>levels()</code> 改标签名：<code>f &lt;- as.factor(code); levels(f) &lt;- labels</code>。</p>
+    <h4>第四步：ifelse 一次生成整列</h4>
+    <p><b>ifelse(条件, 真值, 假值)</b> 是向量化函数：条件里每个元素分别判断，返回与条件等长的向量，所以可以一次给整列赋值。两段用 ifelse，三段以上就嵌套：</p>
+    <pre class="code"><code>df &lt;- data.frame(姓名 = c("张三", "李四", "王五"),
+                 成绩 = c(58, 72, 91))
+df$等级 &lt;- ifelse(df$成绩 &gt;= 60, "及格", "不及格")
+df$档位 &lt;- ifelse(df$成绩 &gt;= 90, "优",
+             ifelse(df$成绩 &gt;= 80, "良",
+                    ifelse(df$成绩 &gt;= 60, "中", "差")))
+df</code></pre>
+    <div class="out">输出：等级列为 不及格、及格、及格；档位列为 差、中、优。注意嵌套 ifelse 要从高阈值往低阈值写，最后兜底写「差」。</div>
+    <h4>第五步：%in% 做字符重分类</h4>
+    <p><b>%in%</b> 判断「左边的每个元素是否在右边的集合里」，返回等长逻辑向量。它特别适合把多个旧类别合并成一个新类别：</p>
+    <pre class="code"><code>pet &lt;- c("猫", "狗", "狼", "狗", "狼")
+pet[pet %in% c("猫", "狗")] &lt;- "家庭宠物"
+pet[pet == "狼"] &lt;- "野生动物"
+pet
+
+kind &lt;- c("猫", "狗", "狼")
+ifelse(kind %in% c("猫", "狗"), "宠物", "野生动物")</code></pre>
+    <div class="out">输出：pet 变为 "家庭宠物" "家庭宠物" "野生动物" "家庭宠物" "野生动物"；ifelse 那一行得到 "宠物" "宠物" "野生动物"，这就是给整列赋值的写法。</div>
+    <div class="warn"><b>易错点</b> 阈值必须从小到大。写成 <code>1 + (x &gt;= 80) + (x &gt;= 60)</code> 时，90 分只加 1 次、70 分反而加 2 次，组号全乱；逻辑条件相加不是「数满足几个」，必须保证条件逐级包含。</div>
+    <div class="warn"><b>易错点</b> 映射标签是 <code>labels[code]</code>（方括号取元素），不是 <code>labels(code)</code>；另外 <code>code</code> 里不能出现 0 或超过标签个数，否则取到 NA。</div>
+    <div class="tip"><b>口诀</b> 「条件相加再 +1，阈值递增别写反；标签用方括号取，整列改值靠 ifelse。」另：<code>TRUE</code> 当 1 用，<code>sum(条件)</code> 就是人数，<code>mean(条件)</code> 就是比例，考试常用来代替循环。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-2" data-sec="ch5-2">
+    <h3>5.2 cut()：把连续值按区间分组</h3>
+    <p><b>cut()</b> 把数值向量按断点（breaks）切成若干区间，返回<b>因子</b>。基本语法：<code>cut(x, breaks, labels = NULL, include.lowest = FALSE, right = TRUE)</code>。考试就考三件事：边界归哪边、include.lowest 管什么、labels = FALSE 返回什么。</p>
+    <h4>默认规则：right = TRUE，区间左开右闭 (a, b]</h4>
+    <pre class="code"><code>x &lt;- c(0, 2, 5, 8, 10)
+cut(x, breaks = c(0, 5, 10))
+cut(x, breaks = c(0, 5, 10), include.lowest = TRUE)</code></pre>
+    <div class="out">默认写法输出：NA、(0,5]、(0,5]、(5,10]、(5,10]，Levels: (0,5] (5,10]。0 不在任何区间内，落空变 NA。加 include.lowest = TRUE 后输出：[0,5]、[0,5]、[0,5]、(5,10]、(5,10]，Levels: [0,5] (5,10]。include.lowest = TRUE 只把<b>最小值</b>收进第一组。</div>
+    <p>关键结论：默认区间是 (a, b]，<b>右端点归本组、左端点归前一组</b>。所以 <code>cut(1:10, breaks = c(0, 3, 6, 10))</code> 里，数字 3 在 (0,3]（第 1 组），数字 6 在 (3,6]（第 2 组）。</p>
+    <h4>right = FALSE：改成 [a, b) 左闭右开</h4>
+    <pre class="code"><code>cut(c(2, 5, 8), breaks = c(0, 5, 10))
+cut(c(2, 5, 8), breaks = c(0, 5, 10), right = FALSE)</code></pre>
+    <div class="out">不加 right 参数（默认）输出：(0,5]、(0,5]、(5,10]，Levels: (0,5] (5,10]。加 right = FALSE 后输出：[0,5)、[5,10)、[5,10)，Levels: [0,5) [5,10)。同样是 5，前一种归第 1 组，后一种归第 2 组——这就是「边界归后一组」。</div>
+    <h4>labels = FALSE：返回整数组号（不是因子）</h4>
+    <pre class="code"><code>cut(1:10, breaks = c(0, 3, 6, 10), labels = FALSE)</code></pre>
+    <div class="out">输出：1 1 1 2 2 2 3 3 3 3。返回的是整数向量（组号），可以直接当数字参与计算；考试原题「labels = FALSE 的结果」答案就是这个整数向量，不要说成因子。</div>
+    <h4>breaks 给一个数字：自动等距分组</h4>
+    <pre class="code"><code>g &lt;- cut(1:8, breaks = 4, labels = c("Q1", "Q2", "Q3", "Q4"))
+g
+table(g)</code></pre>
+    <div class="out">输出：Q1 Q2 Q3 Q4 四组，table(g) 的频数依次为 2 2 2 2。breaks 给数字 n 时，R 把数据范围等距切成 n 段，此时 <b>labels 必须正好 n 个</b>。</div>
+    <h4>用 -Inf / Inf 覆盖全部数据，并注意边界归属</h4>
+    <pre class="code"><code>score &lt;- c(55, 60, 75, 90)
+cut(score, breaks = c(-Inf, 60, 80, Inf),
+    labels = c("不及格", "及格", "优秀"))
+cut(score, breaks = c(-Inf, 60, 80, Inf), right = FALSE,
+    labels = c("不及格", "及格", "优秀"))</code></pre>
+    <div class="out">默认写法输出：不及格、不及格、及格、优秀。因为区间是 (-Inf,60]，60 分被归进「不及格」。加 right = FALSE 后输出：不及格、及格、及格、优秀，60 分改归「及格」。考试若要求「60 及以上及格」，要么把断点写成 59.999，要么用 right = FALSE。</div>
+    <h4>cut 与逻辑累加式的等价写法</h4>
+    <pre class="code"><code>x &lt;- c(55, 60, 75, 90)
+1 + (x &gt;= 60) + (x &gt;= 80)
+cut(x, breaks = c(-Inf, 60, 80, Inf), right = FALSE, labels = FALSE)</code></pre>
+    <div class="out">两条语句都输出 1 2 2 3。逻辑式用「≥ 阈值」把边界归入高一组，对应 cut 的 right = FALSE；若逻辑式用「&gt; 阈值」（如 <code>1 + (x &gt; 60) + (x &gt; 80)</code>），边界归低一组，对应 cut 默认的 right = TRUE。两种写法只需记住「边界归哪边要一致」。</div>
+    <div class="warn"><b>易错点</b> cut 默认是 (a, b] 左开右闭，不是 [a, b)；最小值恰好等于第一个断点时必须加 <code>include.lowest = TRUE</code>，否则变 NA。同理，超出 breaks 范围的值一律变 NA。</div>
+    <div class="warn"><b>易错点</b> <code>labels</code> 的个数必须等于组数（breaks 长度 − 1），否则报错；<code>labels = FALSE</code> 返回整数向量而不是因子；不给 labels 时返回带区间名的因子。</div>
+    <div class="warn"><b>易错点</b> 用 <code>c(0, 60, 80, 100)</code> 这类断点时，所有右端点都归左侧区间：60 进 (0,60] 算不及格，80 进 (60,80] 算及格；100 是最后一个右端点，正常进 (80,100]。凡是 60、80 这种「及格线/优良线」，先想清楚出题人要它进哪一组。</div>
+    <div class="tip"><b>技巧</b> 分组后紧跟 <code>table()</code> 就是频数表；cut 的结果是因子，可以当 <code>split()</code> 的分组依据；考试简答题的重编码小问，写 <code>cut(x, breaks = c(0, 75, 90, Inf), labels = c("待提升", "达标", "优秀"))</code> 这一行就能拿满分。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-3" data-sec="ch5-3">
+    <h3>5.3 subset() 与 split()：筛行筛列、分组统计</h3>
+    <p><b>subset()</b> 同时做两件事：按条件筛行（subset 参数）、按名字挑列（select 参数）。基本语法 <code>subset(x, subset, select)</code>。它是本章简答题「子集提取」小问的标准答案。</p>
+    <pre class="code"><code>stu &lt;- data.frame(
+  姓名 = c("张三", "李四", "王五", "赵六", "钱七", "孙八"),
+  班级 = c("一班", "二班", "一班", "二班", "一班", "二班"),
+  语文 = c(85, 76, 92, 58, 88, 95),
+  数学 = c(90, 82, 78, 65, 91, 88)
+)
+subset(stu, 语文 &gt;= 85 &amp; 班级 == "一班")
+stu[stu$语文 &gt;= 85 &amp; stu$班级 == "一班", ]
+subset(stu, 语文 &gt;= 85, select = c(姓名, 数学))
+subset(stu, select = -班级)
+subset(stu, select = 姓名:语文)</code></pre>
+    <div class="out">前两条语句结果相同：3 行，分别是 张三（85, 90）、王五（92, 78）、钱七（88, 91），行名为 1、3、5。第 3 条语句只留「姓名」「数学」两列（孙八 95 也符合条件，共 4 行）。第 4 条语句去掉「班级」列；第 5 条语句取「姓名」到「语文」的连续 3 列。</div>
+    <p><b>列名规则</b>：条件里列名<b>不加引号</b>，直接写 <code>语文 &gt;= 85</code>；<code>select</code> 里可以写 <code>c(姓名, 数学)</code>，也可以写 <code>c("姓名", "数学")</code>，讲义示例用的是带引号的写法。select 最前面加负号表示「不要这一列」，如 <code>select = -Species</code>。</p>
+    <h4>split()：按因子把数据分开，返回 list</h4>
+    <pre class="code"><code>f &lt;- factor(stu$班级, levels = c("一班", "二班"))
+split(stu$数学, f)
+sapply(split(stu$数学, f), mean)
+unsplit(split(stu$数学, f), f)</code></pre>
+    <div class="out">split 返回 list：$一班 为 90 78 91，$二班 为 82 65 88。sapply 结果：一班 86.33333、二班 78.33333。unsplit 把拆开的数据按原顺序复原成 90 78 91 82 65 88。</div>
+    <p><b>split(x, f)</b> 里 x 可以是向量，也可以是整个数据框（结果是「数据框组成的 list」）；f 是分组因子，长度必须与 x 一致。返回的 list 用 <code>$成分名</code> 或 <code>[[下标]]</code> 取，注意 list 的顺序由因子水平（levels）决定，所以示例里显式指定了 levels，输出顺序才固定。</p>
+    <pre class="code"><code>parts &lt;- split(stu, f)
+parts$二班
+nrow(parts$一班)
+sapply(split(stu$数学, f), mean)
+sapply(split(stu$数学, cut(stu$数学, breaks = c(0, 80, 100))), mean)</code></pre>
+    <div class="out">parts$二班 返回李四、赵六、孙八 3 行；nrow(parts$一班) 为 3；按数学成绩再分组后求均值：(0,80] 为 71.5，(80,100] 为 87.75。</div>
+    <div class="warn"><b>易错点</b> subset 条件里的列名<b>不要加引号</b>；<code>subset(stu, "语文" &gt;= 85)</code> 会变成字符串比较，结果不对。等价下标写法 <code>df[条件, ]</code> 的逗号千万不能漏，漏了就变成按列取。</div>
+    <div class="warn"><b>易错点</b> split 返回的是 list，不是向量也不是数据框；取单个成分用 <code>[[ ]]</code> 或 <code>$</code>，直接对 list 做算术会报错，要先用 sapply/lapply 汇总。</div>
+    <div class="tip"><b>套路</b> 「按组求均值」一句话：<code>sapply(split(数据$数值列, 数据$分组列), mean)</code>；若要固定组的顺序，先 <code>factor(分组列, levels = c(...))</code>。这就是 C 卷 iris 简答、mtcars 简答的标准写法。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-4" data-sec="ch5-4">
+    <h3>5.4 nchar / substr / substring：数长度、截子串</h3>
+    <p>这三个函数每年必考至少一道选择或填空，而且专门考「你以为的」和「实际的」不一致的地方。</p>
+    <h4>nchar 与 length 的区别</h4>
+    <pre class="code"><code>length("R is fun!")
+nchar("R is fun!")
+nchar(c("R", "Programming", "Language", "is", "awesome"))
+length(c("hello world", "?"))
+nchar("中国")
+nchar("中国", type = "bytes")</code></pre>
+    <div class="out">输出依次为：1；9；1 11 8 2 7；2；2；6。length 数「有几个元素」，nchar 数「每个元素有几个字符」。一个汉字算 1 个字符、占 3 个字节（UTF-8），所以 nchar("中国", type = "bytes") 为 6。</div>
+    <p><b>nchar(x, type = "chars", keepNA = FALSE)</b> 是向量化的，对每个元素单独算；type 可取 "chars"（字符数，默认）、"bytes"（字节数）、"width"（显示宽度）。</p>
+    <h4>substr(x, start, stop)：三个参数都要给</h4>
+    <pre class="code"><code>substr("abcdef", 2, 4)
+substr(c("R", "Programming", "Language"), 1, 3)
+substr("20231025", 5, 6)</code></pre>
+    <div class="out">输出："bcd"；"R" "Pro" "Lan"；"10"。substr 必须同时给 start 和 stop，结果长度与 x 相同（向量化），start 从 1 开始，不是 0。</div>
+    <h4>substring(x, first, last)：last 可省略，参数会循环补齐</h4>
+    <pre class="code"><code>substring("abcdef", 3)
+substring("abcdef", 1:6, 1:6)
+substring("abcdef", 1:4, 4:5)
+substring("abcdef", 1:3, 3:4)</code></pre>
+    <div class="out">输出："cdef"；"a" "b" "c" "d" "e" "f"；"abcd" "bcde" "cd" "de"；"abc" "bcd" "c"。省略 last 时截到末尾；first 和 last 长度不同时按最长参数循环补齐：1:4 与 4:5 补齐后是 (1,2,3,4) 配 (4,5,4,5)。</div>
+    <div class="warn"><b>易错点</b> length("R is fun!") 是 1 不是 9；要数字符数必须用 nchar。C 卷选择题就考 <code>substring("abcdef", 1:3, 3:4)</code>，答案是 "abc" "bcd" "c"（不是只返回一个 "abc"）——substring 会循环补齐。</div>
+    <div class="warn"><b>易错点</b> substr 只给两个参数（漏 stop）会报错；起始位置从 1 开始，写 0 会截出空串。substr 按「字符位置」截取而不是字节，一个汉字只算 1 个位置；若题目问「中国两个字占多少字节」答 6。</div>
+    <div class="tip"><b>技巧</b> 取学号前 4 位（入学年份）用 <code>substr(sid, 1, 4)</code>；取扩展名前几位、取日期年月日都靠它。记法：substr「短，参数全」，substring「长，能省略、能补齐」。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-5" data-sec="ch5-5">
+    <h3>5.5 strsplit()：把一条字符串拆成字段</h3>
+    <p><b>strsplit(x, split)</b> 按分隔符把字符串拆开，返回<b>list</b>：x 有几个元素，list 就有几个成分，每个成分是一个字符向量。它和后面的 sapply 组合，是「字符串记录转数据框」的固定套路。</p>
+    <pre class="code"><code>strsplit("2026-11-29", "-")
+dates &lt;- c("2021-09-01", "2022/10/15", "2023.11.20")
+strsplit(dates, "[-/.]")
+strsplit("012apple123banana4567", "\\D+")</code></pre>
+    <div class="out">第 1 条语句返回 list：[[1]] "2026" "11" "29"。对 dates 的拆分返回长度 3 的 list，每个成分是「年 月 日」3 个字符串。最后一条语句返回 [[1]] "012" "123" "4567"（按「非数字」切开，取出数字部分）。</div>
+    <p><b>多分隔符</b>：把几个分隔符写进字符集 <code>"[-/.]"</code>，一次匹配横杠、斜杠、点号。字符集里的点号是普通字符；但若只写 <code>split = "."</code>，点号在正则里表示「任意字符」，会把每个字符都当成分隔符，拆出一堆空串。</p>
+    <h4>拆完取值：sapply(列表, "[", k)</h4>
+    <pre class="code"><code>students &lt;- c("张三,20210001,zhangsan@univ.edu.cn,85",
+              "李四,20210002,lisi@univ.edu.cn,92")
+part &lt;- strsplit(students, ",")
+part
+sapply(part, "[", 1)
+sapply(part, "[", 4)
+as.numeric(sapply(part, "[", 4))</code></pre>
+    <div class="out">part 是长度 2 的 list，每个成分 4 个字符串；姓名取到 "张三" "李四"；成绩取到 "85" "92"（仍是字符型）；as.numeric 后变成 85、92 才能比大小、求平均。</div>
+    <div class="warn"><b>易错点</b> strsplit 返回 list，不是字符向量。只拆一条字符串时也要用 <code>[[1]]</code> 或 <code>sapply(...)</code> 取出内容；考试填空问「返回值类型」答 list（选择题选 B）。</div>
+    <div class="warn"><b>易错点</b> split 参数是<b>正则表达式</b>：拆字面点号要写 <code>"\\."</code>（R 字符串里双反斜杠），拆竖线要写 <code>"\\|"</code>；若用 <code>"[,0-9-]"</code> 这类字符集拆分，开头常留下空串，要过滤 <code>v[v != ""]</code>。</div>
+    <div class="tip"><b>口诀</b> 「strsplit 恒返回 list，取第 k 段用 <code>sapply(part, "[", k)</code>」。这是 B 卷 15 分简答题（姓名/学号/邮箱/成绩）和 D 卷填空题 <code>strsplit("apple,banana;orange", "[,;]")</code> 的同一个套路。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-6" data-sec="ch5-6">
+    <h3>5.6 grep / gsub：查找与替换</h3>
+    <p>grep 找「哪些元素匹配」，gsub 做「全部替换」。两者的 pattern 都是正则表达式，所以先记住最基本的元字符，再记 R 字符串要双写反斜杠。</p>
+    <h4>grep：默认返回下标</h4>
+    <pre class="code"><code>txt &lt;- c("arm", "foot", "lefroo", "bafoobar")
+grep("foo", txt)
+grep("foo", txt, value = TRUE)
+grep("t$", c("cat", "dog", "hat", "CAT"))
+grep("^A", c("Apple", "banana", "Orange"))</code></pre>
+    <div class="out">输出：2 3 4；"foot" "lefroo" "bafoobar"；1 3；1。grep 的完整写法是 grep(pattern, x, ignore.case = FALSE, value = FALSE)：默认返回匹配元素的位置下标，value = TRUE 才返回值本身，ignore.case = TRUE 忽略大小写。grepl 返回 TRUE/FALSE 逻辑向量。</div>
+    <h4>锚点与精确匹配</h4>
+    <pre class="code"><code>text &lt;- c("apple", "an apple", "apple tree", "pineapple")
+grep("^apple", text)
+grep("apple$", text)
+grep("^apple$", text)
+grep("^apple$", c("Apple", "APPLE"), ignore.case = TRUE)</code></pre>
+    <div class="out">输出：1；1 4；1；1 2。^ 是行首锚点，$ 是行尾锚点，^apple$ 才是「整串恰好等于 apple」；加 ignore.case = TRUE 后大小写都匹配。</div>
+    <h4>字符类与量词</h4>
+    <pre class="code"><code>w &lt;- c("a", "aa", "aaa", "ab", "aab", "aaab", "b", "abc")
+grep("a+", w)
+grep("a{2}", w)
+grep("^[cb]at$", c("cat", "bat", "rat", "car", "bar"))</code></pre>
+    <div class="out">输出：1 2 3 4 5 6 8；2 3 5 6；1 2。a+ 表示 1 个及以上 a，含 a 的都匹配；a{2} 表示连续恰好 2 个 a；^[cb]at$ 表示以 c 或 b 开头、at 结尾的 4 字母词。</div>
+    <p><b>常用元字符速记</b>（都写在 pattern 字符串里）：</p>
+    <ul>
+      <li><code>^</code> 行首、<code>$</code> 行尾；<code>.</code> 匹配任意一个字符（换行除外）。</li>
+      <li><code>+</code> 前一项 1 次以上、<code>*</code> 0 次以上、<code>?</code> 0 或 1 次、<code>{n,m}</code> n 到 m 次。</li>
+      <li><code>\d</code> 数字、<code>\D</code> 非数字、<code>\s</code> 空白、<code>\w</code> 字母数字下划线；写进 R 字符串时都要双反斜杠，如 <code>"\\d"</code>。</li>
+      <li><code>[abc]</code> 字符集（任选其一）、<code>[a-z]</code> 范围、<code>[^abc]</code> 反选；<code>|</code> 表示「或」，如 <code>"ca|ba"</code>。</li>
+      <li><code>(...)</code> 捕获组，把几个字符当一个整体；<code>"\\$"</code>、<code>"\\."</code> 这类转义用来匹配字面的美元符号、小数点。</li>
+    </ul>
+    <h4>gsub：替换全部匹配</h4>
+    <pre class="code"><code>gsub("foo", "***", txt)
+gsub("\\d+", "X", "我今年25岁，体重65公斤")
+gsub("\\d", "#", "x77y88z99")
+gsub("\\d+", "#", "x77y88z99")
+gsub("[a-z]+", "#", "xx7yy8zz9")</code></pre>
+    <div class="out">输出："arm" "***t" "le***o" "ba***bar"；"我今年X岁，体重X公斤"；"x##y##z##"；"x#y#z#"；"#7#8#9"。gsub 会把所有匹配都换掉；\d 是数字，+ 表示一次以上，所以 \d 与 \d+ 的替换结果完全不同。</div>
+    <div class="warn"><b>易错点</b> grep 默认返回的是<b>下标</b>不是内容；要内容必须加 <code>value = TRUE</code>。B 卷选择题 grep("s$", c("cats", "dog", "bus", "car"), value = TRUE) 选 "cats" "bus"，不是 1 3。</div>
+    <div class="warn"><b>易错点</b> R 字符串里的反斜杠必须写两次：正则 \d 要写成 <code>"\\d"</code>，字面点号写成 <code>"\\."</code>，字面美元符号写成 <code>"\\$"</code>。只写一个 <code>"\d"</code> 会报错；而 <code>"."</code> 直接写是「任意字符」，不是小数点。</div>
+    <div class="warn"><b>易错点</b> grep(pattern, x) 的 pattern 在前、x 在后，别写反；gsub(旧的, 新的, x) 三个参数顺序也别写反。E 卷填空 <code>gsub("\\D", "", "Tel: 123-456")</code> 去掉所有非数字，结果是 "123456"。</div>
+    <div class="tip"><b>技巧</b> 检索用 grep/grepl，替换用 gsub；要找「以什么开头/结尾」就用 ^ 和 $，要「整串相等」就两端都加锚点。<code>grep("^2021", sid)</code> 找 2021 级、<code>gsub("college", "univ", mail)</code> 统一域名，都是考试原题。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-7" data-sec="ch5-7">
+    <h3>5.7 gregexpr + regmatches：把匹配内容提取出来</h3>
+    <p>grep 只能告诉你「第几个元素匹配」，要拿到「字符串里的那一段」就得用 <b>gregexpr</b>（找所有匹配的位置）配合 <b>regmatches</b>（按位置取出内容）。</p>
+    <pre class="code"><code>text &lt;- "价格是$1.99和$99.9"
+m &lt;- gregexpr("\\$\\d+\\.\\d+", text)
+regmatches(text, m)</code></pre>
+    <div class="out">输出：list，[[1]] 为 "$1.99" "$99.9"。pattern 拆开读：\\$ 字面美元符号、\\d+ 若干数字、\\. 字面小数点、\\d+ 若干数字。</div>
+    <h4>四条必背 pattern 模板</h4>
+    <pre class="code"><code>regmatches("日期 2026-11-29", gregexpr("\\d{4}-\\d{2}-\\d{2}", "日期 2026-11-29"))
+str &lt;- "John:25, Mary:30, Bob:35"
+regmatches(str, gregexpr("[A-Za-z]+", str))
+info &lt;- c("电话: 123-4567", "另一个电话: 890-1234")
+regmatches(info, gregexpr("\\d{3}-\\d{4}", info))</code></pre>
+    <div class="out">输出：日期 list 中为 "2026-11-29"；人名 "John" "Mary" "Bob"；两条电话记录各得 "123-4567" 与 "890-1234"。人名也可以用 <code>"[A-Za-z]+"</code>；若写 <code>"\\w+"</code> 会把数字 25、30 也提出来。</div>
+    <p><b>regexpr 与 gregexpr 的区别</b>：regexpr 只找第一个匹配，配合 regmatches 得到字符向量；gregexpr 找全部匹配，配合 regmatches 得到 list。D 卷选择题就考这一点：<code>regmatches(text, gregexpr("\\$\\d+\\.\\d+", text))</code> 的结果是「长度为 1 的 list，内容为 "$1.99" "$99.9"」。</p>
+    <pre class="code"><code>regmatches("价格$1.99和$99.9", regexpr("\\$\\d+\\.\\d+", "价格$1.99和$99.9"))</code></pre>
+    <div class="out">输出："$1.99"（只有一个匹配，且是字符向量，不带 list 外壳）。</div>
+    <div class="warn"><b>易错点</b> regmatches + gregexpr 返回的是 list，打印出来带 [[1]]；提多条文本时 list 与输入等长。不要写成 <code>regmatches(text, gregexpr(...))[[1]]</code> 之后又当字符串向量去和原文比较长度。</div>
+    <div class="warn"><b>易错点</b> 正则里的 <code>$</code> 默认是行尾锚点，要匹配价格里的美元符号必须写 <code>"\\$"</code>；<code>.</code> 默认匹配任意字符，要匹配小数点必须写 <code>"\\."</code>。这是本章最容易丢分的一处，写完 pattern 先数一数反斜杠是不是都成对。</div>
+    <div class="tip"><b>模板</b> 价格 <code>"\\$\\d+\\.\\d+"</code>；日期 <code>"\\d{4}-\\d{2}-\\d{2}"</code>；电话 <code>"\\d{3}-\\d{4}"</code>；邮箱 <code>"\\w+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"</code>；人名 <code>"[A-Za-z]+"</code>。A 卷填空第 10 题、B 卷填空第 10 题、D 卷选择题第 10 题都在这几条里出。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-8" data-sec="ch5-8">
+    <h3>5.8 综合套路：简答题「特征提取→子集提取→重编码」</h3>
+    <p>5 套卷的 15 分简答题几乎都是同一个模板：给一个数据框（或字符向量），三小问分别是 (1) 取某几列并算统计量；(2) 按条件筛行；(3) 用 cut 或逻辑重编码分组。按下面三步写，逐问配代码和一句说明即可。</p>
+    <pre class="code"><code>emp &lt;- data.frame(
+  工号 = c("E01", "E02", "E03", "E04", "E05", "E06"),
+  部门 = c("销售", "技术", "销售", "技术", "销售", "技术"),
+  工龄 = c(3, 7, 2, 9, 5, 1),
+  绩效 = c(78, 92, 65, 88, 95, 71)
+)
+# (1) 特征提取：取列 + 算平均
+emp[, c("工号", "绩效")]
+mean(emp$绩效)
+# (2) 子集提取：条件筛行
+subset(emp, 工龄 &gt;= 5 &amp; 部门 == "技术")
+emp[emp$工龄 &gt;= 5 &amp; emp$部门 == "技术", ]
+# (3) 重编码：cut 分组
+cut(emp$绩效, breaks = c(0, 75, 90, Inf),
+    labels = c("待提升", "达标", "优秀"))</code></pre>
+    <div class="out">(1) 返回工号与绩效两列；mean(emp$绩效) 为 81.5（489 ÷ 6）。(2) 返回 2 行：E02（工龄 7、绩效 92）、E04（工龄 9、绩效 88）。(3) 输出因子：达标 优秀 待提升 达标 优秀 待提升，Levels: 待提升 达标 优秀。等价的逻辑累加式：<code>c("待提升","达标","优秀")[1 + (emp$绩效 &gt; 75) + (emp$绩效 &gt; 90)]</code>，结果相同。</div>
+    <p><b>三步答题结构</b>：第 (1) 问用 <code>df[, c("列1","列2")]</code> 取列，统计量用 mean/sum/table；第 (2) 问用 <code>subset(df, 条件)</code> 或 <code>df[条件, ]</code>，多个条件用 &amp; 连接；第 (3) 问用 cut（连续变量）或 ifelse/%in%（分类变量）。每小问先写代码、再写一行结果，5 分就到手。</p>
+    <h4>变体：数据是字符向量时先拆字段</h4>
+    <pre class="code"><code>students &lt;- c("张三,20200001,zhangsan@univ.edu.cn,85",
+              "李四,20210002,lisi@univ.edu.cn,92",
+              "王五,20210003,wangwu@univ.edu.cn,78",
+              "赵六,20220004,zhaoliu@college.edu.cn,88")
+part  &lt;- strsplit(students, ",")
+name  &lt;- sapply(part, "[", 1)
+sid   &lt;- sapply(part, "[", 2)
+mail  &lt;- sapply(part, "[", 3)
+score &lt;- as.numeric(sapply(part, "[", 4))
+name[grep("college", mail)]
+name[score &gt;= 90]
+gsub("college", "univ", mail)</code></pre>
+    <div class="out">输出：姓名中邮箱含 college 的是 "赵六"；成绩 ≥ 90 的是 "李四"；gsub 把邮箱里的 college 统一改成 univ。注意成绩拆出来是字符型，必须 as.numeric 之后才能比大小。</div>
+    <div class="warn"><b>易错点</b> 字符记录题的三处坑：拆出来忘 as.numeric（"92" &gt; "100" 按字符比较会出错）、grep 拿到的下标忘了去索引姓名、substring/substr 位置数错。写完后用 print 检查每一步的长度是否一致。</div>
+    <div class="tip"><b>口诀</b> 「先取列、再筛行、最后分组」。看到「提取某几列并计算平均」就写 <code>df[, c(...)]</code> + mean；看到「满足两个条件」就写 <code>&amp;</code>；看到「按区间划分等级」就写 cut + labels。三句话覆盖简答题 15 分。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-9" data-sec="ch5-9">
+    <h3>5.9 编程题模板：读文件→清洗→写出</h3>
+    <p>程序设计题（20 分）的骨架几乎固定：写一个函数，循环读入多个文件，做字符串清洗或分组，汇总成数据框，用 write.csv 写出（不含行名），再用 sink + cat 写日志，最后 return。题目要求分三问答：伪代码、函数分装、完整代码。</p>
+    <h4>最小骨架：读→清洗→写</h4>
+    <pre class="code"><code>raw &lt;- read.csv("score.csv")                       # 第一行是列名
+raw$邮箱 &lt;- gsub("college", "univ", raw$邮箱)      # 字符串清洗
+raw$等级 &lt;- ifelse(raw$成绩 &gt;= 60, "合格", "不合格")  # 整列重编码
+write.csv(raw, "clean.csv", row.names = FALSE)     # 不写行名</code></pre>
+    <div class="out">输出：生成 clean.csv，含清洗后的邮箱列和新增的等级列，文件里没有行号列。read.csv 等价于 read.table 加 header = TRUE、sep = ","；write.csv 若不写 row.names = FALSE，会多出一列行名，考试要扣分。</div>
+    <h4>完整模板：分装三个函数 + 循环 + 日志</h4>
+    <pre class="code"><code>read_one &lt;- function(f) {
+  d &lt;- read.csv(f)
+  c(最高温 = max(d$temp), 平均温 = mean(d$temp))
+}
+
+write_log &lt;- function(n, file = "log.txt") {
+  sink(file, append = TRUE)
+  cat("已处理", n, "个文件\n")
+  sink()                                  # 必须成对关闭
+}
+
+temp_report &lt;- function(files, out = "report.csv") {
+  mx &lt;- numeric(length(files))
+  av &lt;- numeric(length(files))
+  for (i in seq_along(files)) {
+    r &lt;- read_one(files[i])
+    mx[i] &lt;- r["最高温"]
+    av[i] &lt;- r["平均温"]
+  }
+  res &lt;- data.frame(城市 = files, 最高温 = mx, 平均温 = av)
+  write.csv(res, out, row.names = FALSE)
+  write_log(length(files))
+  return(res)
+}
+
+# 需当前目录已存在 bj.csv、sh.csv、gz.csv 三个文件
+temp_report(c("bj.csv", "sh.csv", "gz.csv"))</code></pre>
+    <div class="out">输出：返回 3 行 3 列的数据框（城市、最高温、平均温）；当前目录生成 report.csv（不含行名）；log.txt 中追加一行「已处理 3 个文件」。seq_along(files) 生成 1、2、3 的下标，循环里用 files[i] 取文件名。</div>
+    <h4>三问怎么答</h4>
+    <ul>
+      <li><b>(1) 伪代码/框架</b>：按「定义函数 → 循环读文件并算指标 → 组装数据框 → 写出 → 写日志 → 返回」六步写编号列表，不要求完整语法。</li>
+      <li><b>(2) 功能分装</b>：写清函数名、参数、返回值。如 <code>read_one(f)</code> 读一个文件返回两个指标；<code>write_log(n, file)</code> 参数文件个数、无返回值（副作用写文件）；<code>temp_report(files, out)</code> 主函数负责调度、写出、返回数据框。</li>
+      <li><b>(3) 完整代码</b>：先写工具函数，再写主函数，最后加一行调用示例。检查：read.csv、sink 成对、write.csv 带 row.names = FALSE、有 return。</li>
+    </ul>
+    <div class="warn"><b>易错点</b> sink() 必须再调用一次 sink() 关闭，否则后面的输出都进文件、控制台看不到；append = TRUE 才是「追加」，不写会覆盖 log.txt。write.csv 的 row.names = FALSE 必须写，题目明确要求「不含行名」。</div>
+    <div class="warn"><b>易错点</b> 循环里不要重复用同一个文件名变量却忘了 files[i]；读文件失败多半是文件名应加引号或路径不对。函数要有明确的返回值，<code>return(res)</code> 写在 write.csv 之后，保证「既写出又返回」。</div>
+    <div class="tip"><b>技巧</b> 先把第 (1) 问的六步框架写出来保住 5 分，再把主函数抄成完整代码；读文件、写文件、算指标各用一个函数，评分点就齐了。各套卷的编程题（骰子、成绩报告、批量汇总、温度监控）虽然场景不同，骨架都是「循环 + 数据框 + 写出」。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-10" data-sec="ch5-10">
+    <h3>本章速查表</h3>
+    <p>考前最后一遍只看这张表。第一列是写法，最后一列是结果，中间两列是作用和示例，括号里的提醒是考试最爱设的坑。</p>
+    <table class="kb-table">
+      <thead><tr><th>写法 / 函数</th><th>作用</th><th>示例</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td><code>c(TRUE, FALSE) + 1</code></td><td>逻辑值当 1/0 用</td><td><code>c(TRUE, FALSE) + 1</code></td><td>2 1</td></tr>
+        <tr><td><code>sum(x &gt;= 60)</code></td><td>数满足条件的个数</td><td><code>sum(c(55, 62, 78) &gt;= 60)</code></td><td>2</td></tr>
+        <tr><td><code>1 + (x &gt;= 60) + (x &gt;= 80)</code></td><td>逻辑累加分段（阈值递增）</td><td><code>x &lt;- c(55, 60, 75, 90)</code></td><td>1 2 2 3</td></tr>
+        <tr><td><code>labels[code]</code></td><td>数字码映射成标签</td><td><code>c("差","中","良","优")[c(1,3,4)]</code></td><td>"差" "良" "优"</td></tr>
+        <tr><td><code>ifelse(cond, a, b)</code></td><td>向量化整列赋值</td><td><code>ifelse(c(58, 72) &gt;= 60, "及格", "不及格")</code></td><td>"不及格" "及格"</td></tr>
+        <tr><td><code>x %in% c(...)</code></td><td>集合成员判断（等长逻辑向量）</td><td><code>c("猫","狼") %in% c("猫","狗")</code></td><td>TRUE FALSE</td></tr>
+        <tr><td><code>cut(x, breaks)</code></td><td>连续值分组，返回因子；默认 (a, b]</td><td><code>cut(c(2, 5, 8), c(0, 5, 10))</code></td><td>(0,5] (0,5] (5,10]</td></tr>
+        <tr><td><code>include.lowest = TRUE</code></td><td>最小值归入第一组</td><td><code>cut(c(0, 2, 5), c(0, 5, 10), include.lowest = TRUE)</code></td><td>[0,5] [0,5] [0,5]</td></tr>
+        <tr><td><code>right = FALSE</code></td><td>区间改为 [a, b)</td><td><code>cut(c(2, 5, 8), c(0, 5, 10), right = FALSE)</code></td><td>[0,5) [5,10) [5,10)</td></tr>
+        <tr><td><code>labels = FALSE</code></td><td>返回整数组号，不是因子</td><td><code>cut(1:10, c(0, 3, 6, 10), labels = FALSE)</code></td><td>1 1 1 2 2 2 3 3 3 3</td></tr>
+        <tr><td><code>breaks = 4</code></td><td>自动等距分 4 组（labels 要 4 个）</td><td><code>cut(1:8, breaks = 4)</code></td><td>4 组，各 2 个</td></tr>
+        <tr><td><code>subset(df, 条件, select)</code></td><td>同时筛行、筛列</td><td><code>subset(stu, 语文 &gt;= 85, select = c(姓名, 数学))</code></td><td>满足条件的行与两列</td></tr>
+        <tr><td><code>df[条件, ]</code></td><td>等价下标写法（逗号别漏）</td><td><code>stu[stu$语文 &gt;= 85, ]</code></td><td>与 subset 结果相同</td></tr>
+        <tr><td><code>split(x, f)</code></td><td>按因子分组，返回 list</td><td><code>split(1:6, c("a","a","b","b","c","c"))</code></td><td>list：$a 1 2 / $b 3 4 / $c 5 6</td></tr>
+        <tr><td><code>sapply(split(x, f), mean)</code></td><td>分组统计</td><td><code>sapply(split(stu$数学, f), mean)</code></td><td>一班 86.33333、二班 78.33333</td></tr>
+        <tr><td><code>unsplit(split(x, f), f)</code></td><td>把分组结果复原</td><td><code>unsplit(split(1:6, f), f)</code></td><td>1 2 3 4 5 6</td></tr>
+        <tr><td><code>nchar(x)</code></td><td>每个元素的字符数</td><td><code>nchar(c("R", "Language"))</code></td><td>1 8</td></tr>
+        <tr><td><code>length(x)</code></td><td>元素个数（不是字符数）</td><td><code>length("R is fun!")</code></td><td>1</td></tr>
+        <tr><td><code>nchar(x, type = "bytes")</code></td><td>字节数（汉字 3 字节）</td><td><code>nchar("中国", type = "bytes")</code></td><td>6</td></tr>
+        <tr><td><code>substr(x, start, stop)</code></td><td>截子串，三个参数都要给</td><td><code>substr("abcdef", 2, 4)</code></td><td>"bcd"</td></tr>
+        <tr><td><code>substring(x, first)</code></td><td>截到末尾，last 可省、可循环补齐</td><td><code>substring("abcdef", 3)</code></td><td>"cdef"</td></tr>
+        <tr><td><code>strsplit(x, split)</code></td><td>拆分，返回 list；split 是正则</td><td><code>strsplit("2026-11-29", "-")</code></td><td>list："2026" "11" "29"</td></tr>
+        <tr><td><code>strsplit(dates, "[-/.]")</code></td><td>多分隔符（横杠/斜杠/点）</td><td><code>dates &lt;- c("2021-09-01", "2022/10/15")</code></td><td>年、月、日三个字段</td></tr>
+        <tr><td><code>grep(p, x)</code></td><td>返回匹配下标</td><td><code>grep("t$", c("cat", "dog", "hat"))</code></td><td>1 3</td></tr>
+        <tr><td><code>grep(p, x, value = TRUE)</code></td><td>返回匹配的值</td><td><code>grep("t$", c("cat", "dog", "hat"), value = TRUE)</code></td><td>"cat" "hat"</td></tr>
+        <tr><td><code>grepl(p, x)</code></td><td>返回逻辑向量</td><td><code>grepl("t$", c("cat", "dog"))</code></td><td>TRUE FALSE</td></tr>
+        <tr><td><code>gsub(p, new, x)</code></td><td>全部替换</td><td><code>gsub("\\d+", "X", "25岁65公斤")</code></td><td>"X岁X公斤"</td></tr>
+        <tr><td><code>regmatches(x, gregexpr(p, x))</code></td><td>提取全部匹配，返回 list</td><td><code>regmatches("价格$1.99", gregexpr("\\$\\d+\\.\\d+", "价格$1.99"))</code></td><td>[[1]] "$1.99"</td></tr>
+        <tr><td><code>read.csv(f)</code></td><td>读 CSV（header = TRUE, sep = ","）</td><td><code>d &lt;- read.csv("score.csv")</code></td><td>数据框</td></tr>
+        <tr><td><code>write.csv(df, f, row.names = FALSE)</code></td><td>写 CSV 且不写行名</td><td><code>write.csv(d, "out.csv", row.names = FALSE)</code></td><td>生成文件，无行号列</td></tr>
+        <tr><td><code>sink(f, append = TRUE) ... sink()</code></td><td>把 cat 输出追加进文件</td><td><code>sink("log.txt", append = TRUE)</code></td><td>log.txt 追加内容</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="kb-section" id="ch5-11" data-sec="ch5-11">
+    <h3>自测清单</h3>
+    <p>下面每一条都对应一个考试出题点，打不了勾就回到对应小节再看一遍。</p>
+    <ul>
+      <li>我能说出 TRUE/FALSE 参与运算时等于几，并会用 <code>sum(条件)</code> 数人数、<code>mean(条件)</code> 算比例。</li>
+      <li>我能不看笔记写出 <code>1 + (x &gt;= 60) + (x &gt;= 80) + (x &gt;= 90)</code>，并解释阈值必须递增、组号从 1 开始。</li>
+      <li>我会用 <code>labels[code]</code> 把数字码映射成文字标签，知道不能写成 labels(code)。</li>
+      <li>我会用 <code>ifelse</code> 一次生成整列，会写三段嵌套 ifelse，并从高阈值往低阈值写。</li>
+      <li>我会用 <code>%in%</code> 把多个旧类别合并成新类别，并会给数据框新增一列。</li>
+      <li>我能说出 cut 默认区间是 (a, b]、右端点归左组，能判断 3 在 (0,3] 还是 (3,6]。</li>
+      <li>我知道 <code>include.lowest = TRUE</code> 管最小值，<code>right = FALSE</code> 改成 [a, b)，<code>labels = FALSE</code> 返回整数。</li>
+      <li>我会用 <code>breaks = c(-Inf, 60, 80, Inf)</code> 覆盖全部数据，并说清 60 分默认会归「不及格」。</li>
+      <li>我知道 breaks 给数字表示自动等距分组，labels 个数必须等于组数。</li>
+      <li>我会写 cut 与逻辑累加式的等价写法，并说清「≥」和「&gt;」对应哪种边界归属。</li>
+      <li>我会用 subset 同时筛行和筛列，条件里列名不加引号，select 里可以用 -列名 删列。</li>
+      <li>我会写 <code>df[df$语文 &gt;= 85 &amp; df$班级 == "一班", ]</code>，并且不会漏掉逗号。</li>
+      <li>我会用 <code>sapply(split(x, f), mean)</code> 做分组统计，知道 split 返回 list、unsplit 复原。</li>
+      <li>我能说清 nchar 和 length 的区别，会算 <code>length("R is fun!")</code> 和 <code>nchar("中国", type = "bytes")</code>。</li>
+      <li>我会写 substr 和 substring，能说出 last 可省略、参数循环补齐的区别与典型输出。</li>
+      <li>我会用 strsplit 拆字符串，知道它返回 list，会用 <code>sapply(part, "[", k)</code> 批量取字段。</li>
+      <li>我会写多分隔符字符集 <code>"[-/.]"</code>，知道拆分参数是正则、字面点要写 <code>"\\."</code>。</li>
+      <li>我会用 grep（默认下标）、value = TRUE、ignore.case，用 gsub 做全部替换。</li>
+      <li>我会用 <code>^</code> 和 <code>$</code> 做开头/结尾匹配，知道 <code>"\\$\\d+\\.\\d+"</code> 为什么每个反斜杠都写两次。</li>
+      <li>我会用 gregexpr + regmatches 提取价格、日期、电话、人名，能说出结果是 list。</li>
+      <li>我能独立完成「特征提取→子集提取→重编码」15 分简答题，按小问写代码和结果。</li>
+      <li>我能写出「读文件→清洗→写出」20 分编程题框架：read.csv、gsub/ifelse、write.csv(row.names = FALSE)、sink 成对关闭、return。</li>
+    </ul>
+    <p>如果时间只剩最后一晚：先背 5.10 速查表，再把 5.1、5.2 的代码默写一遍，最后用 5.8 的模板手写一道 15 分简答。本章的分数几乎全在这三块。</p>
+  </div>
+</section>
+
+    </article>
+  </div>
+</div>
+
+<footer id="site-footer"></footer>
+<div id="bottom-nav"></div>
+
+<script src="assets/common.js"></script>
+<script src="assets/knowledge.js"></script>
+</body>
+</html>

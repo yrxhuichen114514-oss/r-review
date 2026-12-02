@@ -1,0 +1,407 @@
+<section class="chapter" id="ch5" data-chapter="5">
+  <header class="chapter-head">
+    <div class="chapter-kicker">第 5 章 · 核心</div>
+    <h2>数据预处理</h2>
+    <p class="chapter-lead">本章考「会不会按条件改数据、会不会分组、会不会拆字符串」。5 套卷里每套都有选择题、填空题直接考本章（cut 的区间与编码、nchar/substring、strsplit、grep/gsub、正则提取），简答题的「特征提取→子集提取→重编码」15 分题和程序设计 20 分题也几乎每次都要用本章的函数，合计 30 分以上，是全书分值最高、最容易出难题的一章。复习顺序：先练逻辑重编码和 cut，再练 subset/split，最后把字符串与正则的四件套（strsplit、grep/gsub、gregexpr+regmatches）练成固定套路。</p>
+    <div class="chapter-meta">
+      <span class="meta-pill">预计 150 分钟</span>
+      <span class="meta-pill">考点：重编码 · cut · 子集与分组 · 字符串 · 正则</span>
+    </div>
+  </header>
+
+  <div class="kb-section" id="ch5-1" data-sec="ch5-1">
+    <h3>5.1 逻辑重编码：让 TRUE/FALSE 变成 1、2、3</h3>
+    <p><b>重编码（recode）</b>就是把原来的变量值换成新值：把连续变量变成分组变量、把数字码换成文字标签、把多个类别合并成少数几类。考试最常用的方法是「逻辑判断式编码」，因为一行代码就能处理整列，不用循环。</p>
+    <h4>第一步：逻辑值可以直接当数字用</h4>
+    <p>R 里 <code>TRUE</code> 参与算术运算时等于 1，<code>FALSE</code> 等于 0。所以「满足条件的个数」就是逻辑向量求和：</p>
+    <pre class="code"><code>x &lt;- c(TRUE, FALSE, TRUE)
+x + 1
+sum(x)
+score &lt;- c(55, 62, 78, 85, 91, 100)
+sum(score &gt;= 60)
+mean(score &gt;= 60)</code></pre>
+    <div class="out">输出：x + 1 为 2 1 2；sum(x) 为 2；sum(score &gt;= 60) 为 5（6 人里 5 人及格）；mean(score &gt;= 60) 为 0.8333333（及格率）。</div>
+    <h4>第二步：逻辑条件累加分段</h4>
+    <p>把若干个逐级升高的条件相加，再加 1，就得到组号。这是本章第一个必背格式：</p>
+    <pre class="code"><code>code &lt;- 1 + (score &gt;= 60) + (score &gt;= 80) + (score &gt;= 90)</code></pre>
+    <div class="out">输出：1 2 2 3 4 4。因为 score 为 55、62、78、85、91、100：55 一个条件都不满足得 1；62、78 只满足「≥60」得 2；85 满足前两个得 3；91、100 三个都满足得 4。</div>
+    <p><b>规则</b>：阈值必须<b>递增</b>（60 → 80 → 90），并且每个条件都要用括号括起来；条件向量与输入向量等长，相加后仍是等长数值向量，每个元素就是它的组号。</p>
+    <h4>第三步：数字码映射成文字标签</h4>
+    <pre class="code"><code>labels &lt;- c("差", "中", "良", "优")
+level &lt;- labels[code]
+level</code></pre>
+    <div class="out">输出："差" "中" "中" "良" "优" "优"。原理：标签向量按组号顺序排好，用方括号按 code 取元素，第 1 个条件为「差」，第 4 个为「优」。</div>
+    <p>若要得到因子（factor），可以 <code>factor(labels[code], levels = labels)</code>；讲义里的另一个办法是先 <code>as.factor(code)</code> 再用 <code>levels()</code> 改标签名：<code>f &lt;- as.factor(code); levels(f) &lt;- labels</code>。</p>
+    <h4>第四步：ifelse 一次生成整列</h4>
+    <p><b>ifelse(条件, 真值, 假值)</b> 是向量化函数：条件里每个元素分别判断，返回与条件等长的向量，所以可以一次给整列赋值。两段用 ifelse，三段以上就嵌套：</p>
+    <pre class="code"><code>df &lt;- data.frame(姓名 = c("张三", "李四", "王五"),
+                 成绩 = c(58, 72, 91))
+df$等级 &lt;- ifelse(df$成绩 &gt;= 60, "及格", "不及格")
+df$档位 &lt;- ifelse(df$成绩 &gt;= 90, "优",
+             ifelse(df$成绩 &gt;= 80, "良",
+                    ifelse(df$成绩 &gt;= 60, "中", "差")))
+df</code></pre>
+    <div class="out">输出：等级列为 不及格、及格、及格；档位列为 差、中、优。注意嵌套 ifelse 要从高阈值往低阈值写，最后兜底写「差」。</div>
+    <h4>第五步：%in% 做字符重分类</h4>
+    <p><b>%in%</b> 判断「左边的每个元素是否在右边的集合里」，返回等长逻辑向量。它特别适合把多个旧类别合并成一个新类别：</p>
+    <pre class="code"><code>pet &lt;- c("猫", "狗", "狼", "狗", "狼")
+pet[pet %in% c("猫", "狗")] &lt;- "家庭宠物"
+pet[pet == "狼"] &lt;- "野生动物"
+pet
+
+kind &lt;- c("猫", "狗", "狼")
+ifelse(kind %in% c("猫", "狗"), "宠物", "野生动物")</code></pre>
+    <div class="out">输出：pet 变为 "家庭宠物" "家庭宠物" "野生动物" "家庭宠物" "野生动物"；ifelse 那一行得到 "宠物" "宠物" "野生动物"，这就是给整列赋值的写法。</div>
+    <div class="warn"><b>易错点</b> 阈值必须从小到大。写成 <code>1 + (x &gt;= 80) + (x &gt;= 60)</code> 时，90 分只加 1 次、70 分反而加 2 次，组号全乱；逻辑条件相加不是「数满足几个」，必须保证条件逐级包含。</div>
+    <div class="warn"><b>易错点</b> 映射标签是 <code>labels[code]</code>（方括号取元素），不是 <code>labels(code)</code>；另外 <code>code</code> 里不能出现 0 或超过标签个数，否则取到 NA。</div>
+    <div class="tip"><b>口诀</b> 「条件相加再 +1，阈值递增别写反；标签用方括号取，整列改值靠 ifelse。」另：<code>TRUE</code> 当 1 用，<code>sum(条件)</code> 就是人数，<code>mean(条件)</code> 就是比例，考试常用来代替循环。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-2" data-sec="ch5-2">
+    <h3>5.2 cut()：把连续值按区间分组</h3>
+    <p><b>cut()</b> 把数值向量按断点（breaks）切成若干区间，返回<b>因子</b>。基本语法：<code>cut(x, breaks, labels = NULL, include.lowest = FALSE, right = TRUE)</code>。考试就考三件事：边界归哪边、include.lowest 管什么、labels = FALSE 返回什么。</p>
+    <h4>默认规则：right = TRUE，区间左开右闭 (a, b]</h4>
+    <pre class="code"><code>x &lt;- c(0, 2, 5, 8, 10)
+cut(x, breaks = c(0, 5, 10))
+cut(x, breaks = c(0, 5, 10), include.lowest = TRUE)</code></pre>
+    <div class="out">默认写法输出：NA、(0,5]、(0,5]、(5,10]、(5,10]，Levels: (0,5] (5,10]。0 不在任何区间内，落空变 NA。加 include.lowest = TRUE 后输出：[0,5]、[0,5]、[0,5]、(5,10]、(5,10]，Levels: [0,5] (5,10]。include.lowest = TRUE 只把<b>最小值</b>收进第一组。</div>
+    <p>关键结论：默认区间是 (a, b]，<b>右端点归本组、左端点归前一组</b>。所以 <code>cut(1:10, breaks = c(0, 3, 6, 10))</code> 里，数字 3 在 (0,3]（第 1 组），数字 6 在 (3,6]（第 2 组）。</p>
+    <h4>right = FALSE：改成 [a, b) 左闭右开</h4>
+    <pre class="code"><code>cut(c(2, 5, 8), breaks = c(0, 5, 10))
+cut(c(2, 5, 8), breaks = c(0, 5, 10), right = FALSE)</code></pre>
+    <div class="out">不加 right 参数（默认）输出：(0,5]、(0,5]、(5,10]，Levels: (0,5] (5,10]。加 right = FALSE 后输出：[0,5)、[5,10)、[5,10)，Levels: [0,5) [5,10)。同样是 5，前一种归第 1 组，后一种归第 2 组——这就是「边界归后一组」。</div>
+    <h4>labels = FALSE：返回整数组号（不是因子）</h4>
+    <pre class="code"><code>cut(1:10, breaks = c(0, 3, 6, 10), labels = FALSE)</code></pre>
+    <div class="out">输出：1 1 1 2 2 2 3 3 3 3。返回的是整数向量（组号），可以直接当数字参与计算；考试原题「labels = FALSE 的结果」答案就是这个整数向量，不要说成因子。</div>
+    <h4>breaks 给一个数字：自动等距分组</h4>
+    <pre class="code"><code>g &lt;- cut(1:8, breaks = 4, labels = c("Q1", "Q2", "Q3", "Q4"))
+g
+table(g)</code></pre>
+    <div class="out">输出：Q1 Q2 Q3 Q4 四组，table(g) 的频数依次为 2 2 2 2。breaks 给数字 n 时，R 把数据范围等距切成 n 段，此时 <b>labels 必须正好 n 个</b>。</div>
+    <h4>用 -Inf / Inf 覆盖全部数据，并注意边界归属</h4>
+    <pre class="code"><code>score &lt;- c(55, 60, 75, 90)
+cut(score, breaks = c(-Inf, 60, 80, Inf),
+    labels = c("不及格", "及格", "优秀"))
+cut(score, breaks = c(-Inf, 60, 80, Inf), right = FALSE,
+    labels = c("不及格", "及格", "优秀"))</code></pre>
+    <div class="out">默认写法输出：不及格、不及格、及格、优秀。因为区间是 (-Inf,60]，60 分被归进「不及格」。加 right = FALSE 后输出：不及格、及格、及格、优秀，60 分改归「及格」。考试若要求「60 及以上及格」，要么把断点写成 59.999，要么用 right = FALSE。</div>
+    <h4>cut 与逻辑累加式的等价写法</h4>
+    <pre class="code"><code>x &lt;- c(55, 60, 75, 90)
+1 + (x &gt;= 60) + (x &gt;= 80)
+cut(x, breaks = c(-Inf, 60, 80, Inf), right = FALSE, labels = FALSE)</code></pre>
+    <div class="out">两条语句都输出 1 2 2 3。逻辑式用「≥ 阈值」把边界归入高一组，对应 cut 的 right = FALSE；若逻辑式用「&gt; 阈值」（如 <code>1 + (x &gt; 60) + (x &gt; 80)</code>），边界归低一组，对应 cut 默认的 right = TRUE。两种写法只需记住「边界归哪边要一致」。</div>
+    <div class="warn"><b>易错点</b> cut 默认是 (a, b] 左开右闭，不是 [a, b)；最小值恰好等于第一个断点时必须加 <code>include.lowest = TRUE</code>，否则变 NA。同理，超出 breaks 范围的值一律变 NA。</div>
+    <div class="warn"><b>易错点</b> <code>labels</code> 的个数必须等于组数（breaks 长度 − 1），否则报错；<code>labels = FALSE</code> 返回整数向量而不是因子；不给 labels 时返回带区间名的因子。</div>
+    <div class="warn"><b>易错点</b> 用 <code>c(0, 60, 80, 100)</code> 这类断点时，所有右端点都归左侧区间：60 进 (0,60] 算不及格，80 进 (60,80] 算及格；100 是最后一个右端点，正常进 (80,100]。凡是 60、80 这种「及格线/优良线」，先想清楚出题人要它进哪一组。</div>
+    <div class="tip"><b>技巧</b> 分组后紧跟 <code>table()</code> 就是频数表；cut 的结果是因子，可以当 <code>split()</code> 的分组依据；考试简答题的重编码小问，写 <code>cut(x, breaks = c(0, 75, 90, Inf), labels = c("待提升", "达标", "优秀"))</code> 这一行就能拿满分。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-3" data-sec="ch5-3">
+    <h3>5.3 subset() 与 split()：筛行筛列、分组统计</h3>
+    <p><b>subset()</b> 同时做两件事：按条件筛行（subset 参数）、按名字挑列（select 参数）。基本语法 <code>subset(x, subset, select)</code>。它是本章简答题「子集提取」小问的标准答案。</p>
+    <pre class="code"><code>stu &lt;- data.frame(
+  姓名 = c("张三", "李四", "王五", "赵六", "钱七", "孙八"),
+  班级 = c("一班", "二班", "一班", "二班", "一班", "二班"),
+  语文 = c(85, 76, 92, 58, 88, 95),
+  数学 = c(90, 82, 78, 65, 91, 88)
+)
+subset(stu, 语文 &gt;= 85 &amp; 班级 == "一班")
+stu[stu$语文 &gt;= 85 &amp; stu$班级 == "一班", ]
+subset(stu, 语文 &gt;= 85, select = c(姓名, 数学))
+subset(stu, select = -班级)
+subset(stu, select = 姓名:语文)</code></pre>
+    <div class="out">前两条语句结果相同：3 行，分别是 张三（85, 90）、王五（92, 78）、钱七（88, 91），行名为 1、3、5。第 3 条语句只留「姓名」「数学」两列（孙八 95 也符合条件，共 4 行）。第 4 条语句去掉「班级」列；第 5 条语句取「姓名」到「语文」的连续 3 列。</div>
+    <p><b>列名规则</b>：条件里列名<b>不加引号</b>，直接写 <code>语文 &gt;= 85</code>；<code>select</code> 里可以写 <code>c(姓名, 数学)</code>，也可以写 <code>c("姓名", "数学")</code>，讲义示例用的是带引号的写法。select 最前面加负号表示「不要这一列」，如 <code>select = -Species</code>。</p>
+    <h4>split()：按因子把数据分开，返回 list</h4>
+    <pre class="code"><code>f &lt;- factor(stu$班级, levels = c("一班", "二班"))
+split(stu$数学, f)
+sapply(split(stu$数学, f), mean)
+unsplit(split(stu$数学, f), f)</code></pre>
+    <div class="out">split 返回 list：$一班 为 90 78 91，$二班 为 82 65 88。sapply 结果：一班 86.33333、二班 78.33333。unsplit 把拆开的数据按原顺序复原成 90 78 91 82 65 88。</div>
+    <p><b>split(x, f)</b> 里 x 可以是向量，也可以是整个数据框（结果是「数据框组成的 list」）；f 是分组因子，长度必须与 x 一致。返回的 list 用 <code>$成分名</code> 或 <code>[[下标]]</code> 取，注意 list 的顺序由因子水平（levels）决定，所以示例里显式指定了 levels，输出顺序才固定。</p>
+    <pre class="code"><code>parts &lt;- split(stu, f)
+parts$二班
+nrow(parts$一班)
+sapply(split(stu$数学, f), mean)
+sapply(split(stu$数学, cut(stu$数学, breaks = c(0, 80, 100))), mean)</code></pre>
+    <div class="out">parts$二班 返回李四、赵六、孙八 3 行；nrow(parts$一班) 为 3；按数学成绩再分组后求均值：(0,80] 为 71.5，(80,100] 为 87.75。</div>
+    <div class="warn"><b>易错点</b> subset 条件里的列名<b>不要加引号</b>；<code>subset(stu, "语文" &gt;= 85)</code> 会变成字符串比较，结果不对。等价下标写法 <code>df[条件, ]</code> 的逗号千万不能漏，漏了就变成按列取。</div>
+    <div class="warn"><b>易错点</b> split 返回的是 list，不是向量也不是数据框；取单个成分用 <code>[[ ]]</code> 或 <code>$</code>，直接对 list 做算术会报错，要先用 sapply/lapply 汇总。</div>
+    <div class="tip"><b>套路</b> 「按组求均值」一句话：<code>sapply(split(数据$数值列, 数据$分组列), mean)</code>；若要固定组的顺序，先 <code>factor(分组列, levels = c(...))</code>。这就是 C 卷 iris 简答、mtcars 简答的标准写法。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-4" data-sec="ch5-4">
+    <h3>5.4 nchar / substr / substring：数长度、截子串</h3>
+    <p>这三个函数每年必考至少一道选择或填空，而且专门考「你以为的」和「实际的」不一致的地方。</p>
+    <h4>nchar 与 length 的区别</h4>
+    <pre class="code"><code>length("R is fun!")
+nchar("R is fun!")
+nchar(c("R", "Programming", "Language", "is", "awesome"))
+length(c("hello world", "?"))
+nchar("中国")
+nchar("中国", type = "bytes")</code></pre>
+    <div class="out">输出依次为：1；9；1 11 8 2 7；2；2；6。length 数「有几个元素」，nchar 数「每个元素有几个字符」。一个汉字算 1 个字符、占 3 个字节（UTF-8），所以 nchar("中国", type = "bytes") 为 6。</div>
+    <p><b>nchar(x, type = "chars", keepNA = FALSE)</b> 是向量化的，对每个元素单独算；type 可取 "chars"（字符数，默认）、"bytes"（字节数）、"width"（显示宽度）。</p>
+    <h4>substr(x, start, stop)：三个参数都要给</h4>
+    <pre class="code"><code>substr("abcdef", 2, 4)
+substr(c("R", "Programming", "Language"), 1, 3)
+substr("20231025", 5, 6)</code></pre>
+    <div class="out">输出："bcd"；"R" "Pro" "Lan"；"10"。substr 必须同时给 start 和 stop，结果长度与 x 相同（向量化），start 从 1 开始，不是 0。</div>
+    <h4>substring(x, first, last)：last 可省略，参数会循环补齐</h4>
+    <pre class="code"><code>substring("abcdef", 3)
+substring("abcdef", 1:6, 1:6)
+substring("abcdef", 1:4, 4:5)
+substring("abcdef", 1:3, 3:4)</code></pre>
+    <div class="out">输出："cdef"；"a" "b" "c" "d" "e" "f"；"abcd" "bcde" "cd" "de"；"abc" "bcd" "c"。省略 last 时截到末尾；first 和 last 长度不同时按最长参数循环补齐：1:4 与 4:5 补齐后是 (1,2,3,4) 配 (4,5,4,5)。</div>
+    <div class="warn"><b>易错点</b> length("R is fun!") 是 1 不是 9；要数字符数必须用 nchar。C 卷选择题就考 <code>substring("abcdef", 1:3, 3:4)</code>，答案是 "abc" "bcd" "c"（不是只返回一个 "abc"）——substring 会循环补齐。</div>
+    <div class="warn"><b>易错点</b> substr 只给两个参数（漏 stop）会报错；起始位置从 1 开始，写 0 会截出空串。substr 按「字符位置」截取而不是字节，一个汉字只算 1 个位置；若题目问「中国两个字占多少字节」答 6。</div>
+    <div class="tip"><b>技巧</b> 取学号前 4 位（入学年份）用 <code>substr(sid, 1, 4)</code>；取扩展名前几位、取日期年月日都靠它。记法：substr「短，参数全」，substring「长，能省略、能补齐」。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-5" data-sec="ch5-5">
+    <h3>5.5 strsplit()：把一条字符串拆成字段</h3>
+    <p><b>strsplit(x, split)</b> 按分隔符把字符串拆开，返回<b>list</b>：x 有几个元素，list 就有几个成分，每个成分是一个字符向量。它和后面的 sapply 组合，是「字符串记录转数据框」的固定套路。</p>
+    <pre class="code"><code>strsplit("2026-11-29", "-")
+dates &lt;- c("2021-09-01", "2022/10/15", "2023.11.20")
+strsplit(dates, "[-/.]")
+strsplit("012apple123banana4567", "\\D+")</code></pre>
+    <div class="out">第 1 条语句返回 list：[[1]] "2026" "11" "29"。对 dates 的拆分返回长度 3 的 list，每个成分是「年 月 日」3 个字符串。最后一条语句返回 [[1]] "012" "123" "4567"（按「非数字」切开，取出数字部分）。</div>
+    <p><b>多分隔符</b>：把几个分隔符写进字符集 <code>"[-/.]"</code>，一次匹配横杠、斜杠、点号。字符集里的点号是普通字符；但若只写 <code>split = "."</code>，点号在正则里表示「任意字符」，会把每个字符都当成分隔符，拆出一堆空串。</p>
+    <h4>拆完取值：sapply(列表, "[", k)</h4>
+    <pre class="code"><code>students &lt;- c("张三,20210001,zhangsan@univ.edu.cn,85",
+              "李四,20210002,lisi@univ.edu.cn,92")
+part &lt;- strsplit(students, ",")
+part
+sapply(part, "[", 1)
+sapply(part, "[", 4)
+as.numeric(sapply(part, "[", 4))</code></pre>
+    <div class="out">part 是长度 2 的 list，每个成分 4 个字符串；姓名取到 "张三" "李四"；成绩取到 "85" "92"（仍是字符型）；as.numeric 后变成 85、92 才能比大小、求平均。</div>
+    <div class="warn"><b>易错点</b> strsplit 返回 list，不是字符向量。只拆一条字符串时也要用 <code>[[1]]</code> 或 <code>sapply(...)</code> 取出内容；考试填空问「返回值类型」答 list（选择题选 B）。</div>
+    <div class="warn"><b>易错点</b> split 参数是<b>正则表达式</b>：拆字面点号要写 <code>"\\."</code>（R 字符串里双反斜杠），拆竖线要写 <code>"\\|"</code>；若用 <code>"[,0-9-]"</code> 这类字符集拆分，开头常留下空串，要过滤 <code>v[v != ""]</code>。</div>
+    <div class="tip"><b>口诀</b> 「strsplit 恒返回 list，取第 k 段用 <code>sapply(part, "[", k)</code>」。这是 B 卷 15 分简答题（姓名/学号/邮箱/成绩）和 D 卷填空题 <code>strsplit("apple,banana;orange", "[,;]")</code> 的同一个套路。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-6" data-sec="ch5-6">
+    <h3>5.6 grep / gsub：查找与替换</h3>
+    <p>grep 找「哪些元素匹配」，gsub 做「全部替换」。两者的 pattern 都是正则表达式，所以先记住最基本的元字符，再记 R 字符串要双写反斜杠。</p>
+    <h4>grep：默认返回下标</h4>
+    <pre class="code"><code>txt &lt;- c("arm", "foot", "lefroo", "bafoobar")
+grep("foo", txt)
+grep("foo", txt, value = TRUE)
+grep("t$", c("cat", "dog", "hat", "CAT"))
+grep("^A", c("Apple", "banana", "Orange"))</code></pre>
+    <div class="out">输出：2 3 4；"foot" "lefroo" "bafoobar"；1 3；1。grep 的完整写法是 grep(pattern, x, ignore.case = FALSE, value = FALSE)：默认返回匹配元素的位置下标，value = TRUE 才返回值本身，ignore.case = TRUE 忽略大小写。grepl 返回 TRUE/FALSE 逻辑向量。</div>
+    <h4>锚点与精确匹配</h4>
+    <pre class="code"><code>text &lt;- c("apple", "an apple", "apple tree", "pineapple")
+grep("^apple", text)
+grep("apple$", text)
+grep("^apple$", text)
+grep("^apple$", c("Apple", "APPLE"), ignore.case = TRUE)</code></pre>
+    <div class="out">输出：1；1 4；1；1 2。^ 是行首锚点，$ 是行尾锚点，^apple$ 才是「整串恰好等于 apple」；加 ignore.case = TRUE 后大小写都匹配。</div>
+    <h4>字符类与量词</h4>
+    <pre class="code"><code>w &lt;- c("a", "aa", "aaa", "ab", "aab", "aaab", "b", "abc")
+grep("a+", w)
+grep("a{2}", w)
+grep("^[cb]at$", c("cat", "bat", "rat", "car", "bar"))</code></pre>
+    <div class="out">输出：1 2 3 4 5 6 8；2 3 5 6；1 2。a+ 表示 1 个及以上 a，含 a 的都匹配；a{2} 表示连续恰好 2 个 a；^[cb]at$ 表示以 c 或 b 开头、at 结尾的 4 字母词。</div>
+    <p><b>常用元字符速记</b>（都写在 pattern 字符串里）：</p>
+    <ul>
+      <li><code>^</code> 行首、<code>$</code> 行尾；<code>.</code> 匹配任意一个字符（换行除外）。</li>
+      <li><code>+</code> 前一项 1 次以上、<code>*</code> 0 次以上、<code>?</code> 0 或 1 次、<code>{n,m}</code> n 到 m 次。</li>
+      <li><code>\d</code> 数字、<code>\D</code> 非数字、<code>\s</code> 空白、<code>\w</code> 字母数字下划线；写进 R 字符串时都要双反斜杠，如 <code>"\\d"</code>。</li>
+      <li><code>[abc]</code> 字符集（任选其一）、<code>[a-z]</code> 范围、<code>[^abc]</code> 反选；<code>|</code> 表示「或」，如 <code>"ca|ba"</code>。</li>
+      <li><code>(...)</code> 捕获组，把几个字符当一个整体；<code>"\\$"</code>、<code>"\\."</code> 这类转义用来匹配字面的美元符号、小数点。</li>
+    </ul>
+    <h4>gsub：替换全部匹配</h4>
+    <pre class="code"><code>gsub("foo", "***", txt)
+gsub("\\d+", "X", "我今年25岁，体重65公斤")
+gsub("\\d", "#", "x77y88z99")
+gsub("\\d+", "#", "x77y88z99")
+gsub("[a-z]+", "#", "xx7yy8zz9")</code></pre>
+    <div class="out">输出："arm" "***t" "le***o" "ba***bar"；"我今年X岁，体重X公斤"；"x##y##z##"；"x#y#z#"；"#7#8#9"。gsub 会把所有匹配都换掉；\d 是数字，+ 表示一次以上，所以 \d 与 \d+ 的替换结果完全不同。</div>
+    <div class="warn"><b>易错点</b> grep 默认返回的是<b>下标</b>不是内容；要内容必须加 <code>value = TRUE</code>。B 卷选择题 grep("s$", c("cats", "dog", "bus", "car"), value = TRUE) 选 "cats" "bus"，不是 1 3。</div>
+    <div class="warn"><b>易错点</b> R 字符串里的反斜杠必须写两次：正则 \d 要写成 <code>"\\d"</code>，字面点号写成 <code>"\\."</code>，字面美元符号写成 <code>"\\$"</code>。只写一个 <code>"\d"</code> 会报错；而 <code>"."</code> 直接写是「任意字符」，不是小数点。</div>
+    <div class="warn"><b>易错点</b> grep(pattern, x) 的 pattern 在前、x 在后，别写反；gsub(旧的, 新的, x) 三个参数顺序也别写反。E 卷填空 <code>gsub("\\D", "", "Tel: 123-456")</code> 去掉所有非数字，结果是 "123456"。</div>
+    <div class="tip"><b>技巧</b> 检索用 grep/grepl，替换用 gsub；要找「以什么开头/结尾」就用 ^ 和 $，要「整串相等」就两端都加锚点。<code>grep("^2021", sid)</code> 找 2021 级、<code>gsub("college", "univ", mail)</code> 统一域名，都是考试原题。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-7" data-sec="ch5-7">
+    <h3>5.7 gregexpr + regmatches：把匹配内容提取出来</h3>
+    <p>grep 只能告诉你「第几个元素匹配」，要拿到「字符串里的那一段」就得用 <b>gregexpr</b>（找所有匹配的位置）配合 <b>regmatches</b>（按位置取出内容）。</p>
+    <pre class="code"><code>text &lt;- "价格是$1.99和$99.9"
+m &lt;- gregexpr("\\$\\d+\\.\\d+", text)
+regmatches(text, m)</code></pre>
+    <div class="out">输出：list，[[1]] 为 "$1.99" "$99.9"。pattern 拆开读：\\$ 字面美元符号、\\d+ 若干数字、\\. 字面小数点、\\d+ 若干数字。</div>
+    <h4>四条必背 pattern 模板</h4>
+    <pre class="code"><code>regmatches("日期 2026-11-29", gregexpr("\\d{4}-\\d{2}-\\d{2}", "日期 2026-11-29"))
+str &lt;- "John:25, Mary:30, Bob:35"
+regmatches(str, gregexpr("[A-Za-z]+", str))
+info &lt;- c("电话: 123-4567", "另一个电话: 890-1234")
+regmatches(info, gregexpr("\\d{3}-\\d{4}", info))</code></pre>
+    <div class="out">输出：日期 list 中为 "2026-11-29"；人名 "John" "Mary" "Bob"；两条电话记录各得 "123-4567" 与 "890-1234"。人名也可以用 <code>"[A-Za-z]+"</code>；若写 <code>"\\w+"</code> 会把数字 25、30 也提出来。</div>
+    <p><b>regexpr 与 gregexpr 的区别</b>：regexpr 只找第一个匹配，配合 regmatches 得到字符向量；gregexpr 找全部匹配，配合 regmatches 得到 list。D 卷选择题就考这一点：<code>regmatches(text, gregexpr("\\$\\d+\\.\\d+", text))</code> 的结果是「长度为 1 的 list，内容为 "$1.99" "$99.9"」。</p>
+    <pre class="code"><code>regmatches("价格$1.99和$99.9", regexpr("\\$\\d+\\.\\d+", "价格$1.99和$99.9"))</code></pre>
+    <div class="out">输出："$1.99"（只有一个匹配，且是字符向量，不带 list 外壳）。</div>
+    <div class="warn"><b>易错点</b> regmatches + gregexpr 返回的是 list，打印出来带 [[1]]；提多条文本时 list 与输入等长。不要写成 <code>regmatches(text, gregexpr(...))[[1]]</code> 之后又当字符串向量去和原文比较长度。</div>
+    <div class="warn"><b>易错点</b> 正则里的 <code>$</code> 默认是行尾锚点，要匹配价格里的美元符号必须写 <code>"\\$"</code>；<code>.</code> 默认匹配任意字符，要匹配小数点必须写 <code>"\\."</code>。这是本章最容易丢分的一处，写完 pattern 先数一数反斜杠是不是都成对。</div>
+    <div class="tip"><b>模板</b> 价格 <code>"\\$\\d+\\.\\d+"</code>；日期 <code>"\\d{4}-\\d{2}-\\d{2}"</code>；电话 <code>"\\d{3}-\\d{4}"</code>；邮箱 <code>"\\w+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"</code>；人名 <code>"[A-Za-z]+"</code>。A 卷填空第 10 题、B 卷填空第 10 题、D 卷选择题第 10 题都在这几条里出。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-8" data-sec="ch5-8">
+    <h3>5.8 综合套路：简答题「特征提取→子集提取→重编码」</h3>
+    <p>5 套卷的 15 分简答题几乎都是同一个模板：给一个数据框（或字符向量），三小问分别是 (1) 取某几列并算统计量；(2) 按条件筛行；(3) 用 cut 或逻辑重编码分组。按下面三步写，逐问配代码和一句说明即可。</p>
+    <pre class="code"><code>emp &lt;- data.frame(
+  工号 = c("E01", "E02", "E03", "E04", "E05", "E06"),
+  部门 = c("销售", "技术", "销售", "技术", "销售", "技术"),
+  工龄 = c(3, 7, 2, 9, 5, 1),
+  绩效 = c(78, 92, 65, 88, 95, 71)
+)
+# (1) 特征提取：取列 + 算平均
+emp[, c("工号", "绩效")]
+mean(emp$绩效)
+# (2) 子集提取：条件筛行
+subset(emp, 工龄 &gt;= 5 &amp; 部门 == "技术")
+emp[emp$工龄 &gt;= 5 &amp; emp$部门 == "技术", ]
+# (3) 重编码：cut 分组
+cut(emp$绩效, breaks = c(0, 75, 90, Inf),
+    labels = c("待提升", "达标", "优秀"))</code></pre>
+    <div class="out">(1) 返回工号与绩效两列；mean(emp$绩效) 为 81.5（489 ÷ 6）。(2) 返回 2 行：E02（工龄 7、绩效 92）、E04（工龄 9、绩效 88）。(3) 输出因子：达标 优秀 待提升 达标 优秀 待提升，Levels: 待提升 达标 优秀。等价的逻辑累加式：<code>c("待提升","达标","优秀")[1 + (emp$绩效 &gt; 75) + (emp$绩效 &gt; 90)]</code>，结果相同。</div>
+    <p><b>三步答题结构</b>：第 (1) 问用 <code>df[, c("列1","列2")]</code> 取列，统计量用 mean/sum/table；第 (2) 问用 <code>subset(df, 条件)</code> 或 <code>df[条件, ]</code>，多个条件用 &amp; 连接；第 (3) 问用 cut（连续变量）或 ifelse/%in%（分类变量）。每小问先写代码、再写一行结果，5 分就到手。</p>
+    <h4>变体：数据是字符向量时先拆字段</h4>
+    <pre class="code"><code>students &lt;- c("张三,20200001,zhangsan@univ.edu.cn,85",
+              "李四,20210002,lisi@univ.edu.cn,92",
+              "王五,20210003,wangwu@univ.edu.cn,78",
+              "赵六,20220004,zhaoliu@college.edu.cn,88")
+part  &lt;- strsplit(students, ",")
+name  &lt;- sapply(part, "[", 1)
+sid   &lt;- sapply(part, "[", 2)
+mail  &lt;- sapply(part, "[", 3)
+score &lt;- as.numeric(sapply(part, "[", 4))
+name[grep("college", mail)]
+name[score &gt;= 90]
+gsub("college", "univ", mail)</code></pre>
+    <div class="out">输出：姓名中邮箱含 college 的是 "赵六"；成绩 ≥ 90 的是 "李四"；gsub 把邮箱里的 college 统一改成 univ。注意成绩拆出来是字符型，必须 as.numeric 之后才能比大小。</div>
+    <div class="warn"><b>易错点</b> 字符记录题的三处坑：拆出来忘 as.numeric（"92" &gt; "100" 按字符比较会出错）、grep 拿到的下标忘了去索引姓名、substring/substr 位置数错。写完后用 print 检查每一步的长度是否一致。</div>
+    <div class="tip"><b>口诀</b> 「先取列、再筛行、最后分组」。看到「提取某几列并计算平均」就写 <code>df[, c(...)]</code> + mean；看到「满足两个条件」就写 <code>&amp;</code>；看到「按区间划分等级」就写 cut + labels。三句话覆盖简答题 15 分。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-9" data-sec="ch5-9">
+    <h3>5.9 编程题模板：读文件→清洗→写出</h3>
+    <p>程序设计题（20 分）的骨架几乎固定：写一个函数，循环读入多个文件，做字符串清洗或分组，汇总成数据框，用 write.csv 写出（不含行名），再用 sink + cat 写日志，最后 return。题目要求分三问答：伪代码、函数分装、完整代码。</p>
+    <h4>最小骨架：读→清洗→写</h4>
+    <pre class="code"><code>raw &lt;- read.csv("score.csv")                       # 第一行是列名
+raw$邮箱 &lt;- gsub("college", "univ", raw$邮箱)      # 字符串清洗
+raw$等级 &lt;- ifelse(raw$成绩 &gt;= 60, "合格", "不合格")  # 整列重编码
+write.csv(raw, "clean.csv", row.names = FALSE)     # 不写行名</code></pre>
+    <div class="out">输出：生成 clean.csv，含清洗后的邮箱列和新增的等级列，文件里没有行号列。read.csv 等价于 read.table 加 header = TRUE、sep = ","；write.csv 若不写 row.names = FALSE，会多出一列行名，考试要扣分。</div>
+    <h4>完整模板：分装三个函数 + 循环 + 日志</h4>
+    <pre class="code"><code>read_one &lt;- function(f) {
+  d &lt;- read.csv(f)
+  c(最高温 = max(d$temp), 平均温 = mean(d$temp))
+}
+
+write_log &lt;- function(n, file = "log.txt") {
+  sink(file, append = TRUE)
+  cat("已处理", n, "个文件\n")
+  sink()                                  # 必须成对关闭
+}
+
+temp_report &lt;- function(files, out = "report.csv") {
+  mx &lt;- numeric(length(files))
+  av &lt;- numeric(length(files))
+  for (i in seq_along(files)) {
+    r &lt;- read_one(files[i])
+    mx[i] &lt;- r["最高温"]
+    av[i] &lt;- r["平均温"]
+  }
+  res &lt;- data.frame(城市 = files, 最高温 = mx, 平均温 = av)
+  write.csv(res, out, row.names = FALSE)
+  write_log(length(files))
+  return(res)
+}
+
+# 需当前目录已存在 bj.csv、sh.csv、gz.csv 三个文件
+temp_report(c("bj.csv", "sh.csv", "gz.csv"))</code></pre>
+    <div class="out">输出：返回 3 行 3 列的数据框（城市、最高温、平均温）；当前目录生成 report.csv（不含行名）；log.txt 中追加一行「已处理 3 个文件」。seq_along(files) 生成 1、2、3 的下标，循环里用 files[i] 取文件名。</div>
+    <h4>三问怎么答</h4>
+    <ul>
+      <li><b>(1) 伪代码/框架</b>：按「定义函数 → 循环读文件并算指标 → 组装数据框 → 写出 → 写日志 → 返回」六步写编号列表，不要求完整语法。</li>
+      <li><b>(2) 功能分装</b>：写清函数名、参数、返回值。如 <code>read_one(f)</code> 读一个文件返回两个指标；<code>write_log(n, file)</code> 参数文件个数、无返回值（副作用写文件）；<code>temp_report(files, out)</code> 主函数负责调度、写出、返回数据框。</li>
+      <li><b>(3) 完整代码</b>：先写工具函数，再写主函数，最后加一行调用示例。检查：read.csv、sink 成对、write.csv 带 row.names = FALSE、有 return。</li>
+    </ul>
+    <div class="warn"><b>易错点</b> sink() 必须再调用一次 sink() 关闭，否则后面的输出都进文件、控制台看不到；append = TRUE 才是「追加」，不写会覆盖 log.txt。write.csv 的 row.names = FALSE 必须写，题目明确要求「不含行名」。</div>
+    <div class="warn"><b>易错点</b> 循环里不要重复用同一个文件名变量却忘了 files[i]；读文件失败多半是文件名应加引号或路径不对。函数要有明确的返回值，<code>return(res)</code> 写在 write.csv 之后，保证「既写出又返回」。</div>
+    <div class="tip"><b>技巧</b> 先把第 (1) 问的六步框架写出来保住 5 分，再把主函数抄成完整代码；读文件、写文件、算指标各用一个函数，评分点就齐了。各套卷的编程题（骰子、成绩报告、批量汇总、温度监控）虽然场景不同，骨架都是「循环 + 数据框 + 写出」。</div>
+  </div>
+
+  <div class="kb-section" id="ch5-10" data-sec="ch5-10">
+    <h3>本章速查表</h3>
+    <p>考前最后一遍只看这张表。第一列是写法，最后一列是结果，中间两列是作用和示例，括号里的提醒是考试最爱设的坑。</p>
+    <table class="kb-table">
+      <thead><tr><th>写法 / 函数</th><th>作用</th><th>示例</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td><code>c(TRUE, FALSE) + 1</code></td><td>逻辑值当 1/0 用</td><td><code>c(TRUE, FALSE) + 1</code></td><td>2 1</td></tr>
+        <tr><td><code>sum(x &gt;= 60)</code></td><td>数满足条件的个数</td><td><code>sum(c(55, 62, 78) &gt;= 60)</code></td><td>2</td></tr>
+        <tr><td><code>1 + (x &gt;= 60) + (x &gt;= 80)</code></td><td>逻辑累加分段（阈值递增）</td><td><code>x &lt;- c(55, 60, 75, 90)</code></td><td>1 2 2 3</td></tr>
+        <tr><td><code>labels[code]</code></td><td>数字码映射成标签</td><td><code>c("差","中","良","优")[c(1,3,4)]</code></td><td>"差" "良" "优"</td></tr>
+        <tr><td><code>ifelse(cond, a, b)</code></td><td>向量化整列赋值</td><td><code>ifelse(c(58, 72) &gt;= 60, "及格", "不及格")</code></td><td>"不及格" "及格"</td></tr>
+        <tr><td><code>x %in% c(...)</code></td><td>集合成员判断（等长逻辑向量）</td><td><code>c("猫","狼") %in% c("猫","狗")</code></td><td>TRUE FALSE</td></tr>
+        <tr><td><code>cut(x, breaks)</code></td><td>连续值分组，返回因子；默认 (a, b]</td><td><code>cut(c(2, 5, 8), c(0, 5, 10))</code></td><td>(0,5] (0,5] (5,10]</td></tr>
+        <tr><td><code>include.lowest = TRUE</code></td><td>最小值归入第一组</td><td><code>cut(c(0, 2, 5), c(0, 5, 10), include.lowest = TRUE)</code></td><td>[0,5] [0,5] [0,5]</td></tr>
+        <tr><td><code>right = FALSE</code></td><td>区间改为 [a, b)</td><td><code>cut(c(2, 5, 8), c(0, 5, 10), right = FALSE)</code></td><td>[0,5) [5,10) [5,10)</td></tr>
+        <tr><td><code>labels = FALSE</code></td><td>返回整数组号，不是因子</td><td><code>cut(1:10, c(0, 3, 6, 10), labels = FALSE)</code></td><td>1 1 1 2 2 2 3 3 3 3</td></tr>
+        <tr><td><code>breaks = 4</code></td><td>自动等距分 4 组（labels 要 4 个）</td><td><code>cut(1:8, breaks = 4)</code></td><td>4 组，各 2 个</td></tr>
+        <tr><td><code>subset(df, 条件, select)</code></td><td>同时筛行、筛列</td><td><code>subset(stu, 语文 &gt;= 85, select = c(姓名, 数学))</code></td><td>满足条件的行与两列</td></tr>
+        <tr><td><code>df[条件, ]</code></td><td>等价下标写法（逗号别漏）</td><td><code>stu[stu$语文 &gt;= 85, ]</code></td><td>与 subset 结果相同</td></tr>
+        <tr><td><code>split(x, f)</code></td><td>按因子分组，返回 list</td><td><code>split(1:6, c("a","a","b","b","c","c"))</code></td><td>list：$a 1 2 / $b 3 4 / $c 5 6</td></tr>
+        <tr><td><code>sapply(split(x, f), mean)</code></td><td>分组统计</td><td><code>sapply(split(stu$数学, f), mean)</code></td><td>一班 86.33333、二班 78.33333</td></tr>
+        <tr><td><code>unsplit(split(x, f), f)</code></td><td>把分组结果复原</td><td><code>unsplit(split(1:6, f), f)</code></td><td>1 2 3 4 5 6</td></tr>
+        <tr><td><code>nchar(x)</code></td><td>每个元素的字符数</td><td><code>nchar(c("R", "Language"))</code></td><td>1 8</td></tr>
+        <tr><td><code>length(x)</code></td><td>元素个数（不是字符数）</td><td><code>length("R is fun!")</code></td><td>1</td></tr>
+        <tr><td><code>nchar(x, type = "bytes")</code></td><td>字节数（汉字 3 字节）</td><td><code>nchar("中国", type = "bytes")</code></td><td>6</td></tr>
+        <tr><td><code>substr(x, start, stop)</code></td><td>截子串，三个参数都要给</td><td><code>substr("abcdef", 2, 4)</code></td><td>"bcd"</td></tr>
+        <tr><td><code>substring(x, first)</code></td><td>截到末尾，last 可省、可循环补齐</td><td><code>substring("abcdef", 3)</code></td><td>"cdef"</td></tr>
+        <tr><td><code>strsplit(x, split)</code></td><td>拆分，返回 list；split 是正则</td><td><code>strsplit("2026-11-29", "-")</code></td><td>list："2026" "11" "29"</td></tr>
+        <tr><td><code>strsplit(dates, "[-/.]")</code></td><td>多分隔符（横杠/斜杠/点）</td><td><code>dates &lt;- c("2021-09-01", "2022/10/15")</code></td><td>年、月、日三个字段</td></tr>
+        <tr><td><code>grep(p, x)</code></td><td>返回匹配下标</td><td><code>grep("t$", c("cat", "dog", "hat"))</code></td><td>1 3</td></tr>
+        <tr><td><code>grep(p, x, value = TRUE)</code></td><td>返回匹配的值</td><td><code>grep("t$", c("cat", "dog", "hat"), value = TRUE)</code></td><td>"cat" "hat"</td></tr>
+        <tr><td><code>grepl(p, x)</code></td><td>返回逻辑向量</td><td><code>grepl("t$", c("cat", "dog"))</code></td><td>TRUE FALSE</td></tr>
+        <tr><td><code>gsub(p, new, x)</code></td><td>全部替换</td><td><code>gsub("\\d+", "X", "25岁65公斤")</code></td><td>"X岁X公斤"</td></tr>
+        <tr><td><code>regmatches(x, gregexpr(p, x))</code></td><td>提取全部匹配，返回 list</td><td><code>regmatches("价格$1.99", gregexpr("\\$\\d+\\.\\d+", "价格$1.99"))</code></td><td>[[1]] "$1.99"</td></tr>
+        <tr><td><code>read.csv(f)</code></td><td>读 CSV（header = TRUE, sep = ","）</td><td><code>d &lt;- read.csv("score.csv")</code></td><td>数据框</td></tr>
+        <tr><td><code>write.csv(df, f, row.names = FALSE)</code></td><td>写 CSV 且不写行名</td><td><code>write.csv(d, "out.csv", row.names = FALSE)</code></td><td>生成文件，无行号列</td></tr>
+        <tr><td><code>sink(f, append = TRUE) ... sink()</code></td><td>把 cat 输出追加进文件</td><td><code>sink("log.txt", append = TRUE)</code></td><td>log.txt 追加内容</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="kb-section" id="ch5-11" data-sec="ch5-11">
+    <h3>自测清单</h3>
+    <p>下面每一条都对应一个考试出题点，打不了勾就回到对应小节再看一遍。</p>
+    <ul>
+      <li>我能说出 TRUE/FALSE 参与运算时等于几，并会用 <code>sum(条件)</code> 数人数、<code>mean(条件)</code> 算比例。</li>
+      <li>我能不看笔记写出 <code>1 + (x &gt;= 60) + (x &gt;= 80) + (x &gt;= 90)</code>，并解释阈值必须递增、组号从 1 开始。</li>
+      <li>我会用 <code>labels[code]</code> 把数字码映射成文字标签，知道不能写成 labels(code)。</li>
+      <li>我会用 <code>ifelse</code> 一次生成整列，会写三段嵌套 ifelse，并从高阈值往低阈值写。</li>
+      <li>我会用 <code>%in%</code> 把多个旧类别合并成新类别，并会给数据框新增一列。</li>
+      <li>我能说出 cut 默认区间是 (a, b]、右端点归左组，能判断 3 在 (0,3] 还是 (3,6]。</li>
+      <li>我知道 <code>include.lowest = TRUE</code> 管最小值，<code>right = FALSE</code> 改成 [a, b)，<code>labels = FALSE</code> 返回整数。</li>
+      <li>我会用 <code>breaks = c(-Inf, 60, 80, Inf)</code> 覆盖全部数据，并说清 60 分默认会归「不及格」。</li>
+      <li>我知道 breaks 给数字表示自动等距分组，labels 个数必须等于组数。</li>
+      <li>我会写 cut 与逻辑累加式的等价写法，并说清「≥」和「&gt;」对应哪种边界归属。</li>
+      <li>我会用 subset 同时筛行和筛列，条件里列名不加引号，select 里可以用 -列名 删列。</li>
+      <li>我会写 <code>df[df$语文 &gt;= 85 &amp; df$班级 == "一班", ]</code>，并且不会漏掉逗号。</li>
+      <li>我会用 <code>sapply(split(x, f), mean)</code> 做分组统计，知道 split 返回 list、unsplit 复原。</li>
+      <li>我能说清 nchar 和 length 的区别，会算 <code>length("R is fun!")</code> 和 <code>nchar("中国", type = "bytes")</code>。</li>
+      <li>我会写 substr 和 substring，能说出 last 可省略、参数循环补齐的区别与典型输出。</li>
+      <li>我会用 strsplit 拆字符串，知道它返回 list，会用 <code>sapply(part, "[", k)</code> 批量取字段。</li>
+      <li>我会写多分隔符字符集 <code>"[-/.]"</code>，知道拆分参数是正则、字面点要写 <code>"\\."</code>。</li>
+      <li>我会用 grep（默认下标）、value = TRUE、ignore.case，用 gsub 做全部替换。</li>
+      <li>我会用 <code>^</code> 和 <code>$</code> 做开头/结尾匹配，知道 <code>"\\$\\d+\\.\\d+"</code> 为什么每个反斜杠都写两次。</li>
+      <li>我会用 gregexpr + regmatches 提取价格、日期、电话、人名，能说出结果是 list。</li>
+      <li>我能独立完成「特征提取→子集提取→重编码」15 分简答题，按小问写代码和结果。</li>
+      <li>我能写出「读文件→清洗→写出」20 分编程题框架：read.csv、gsub/ifelse、write.csv(row.names = FALSE)、sink 成对关闭、return。</li>
+    </ul>
+    <p>如果时间只剩最后一晚：先背 5.10 速查表，再把 5.1、5.2 的代码默写一遍，最后用 5.8 的模板手写一道 15 分简答。本章的分数几乎全在这三块。</p>
+  </div>
+</section>

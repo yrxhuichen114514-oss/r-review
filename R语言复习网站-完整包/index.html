@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="description" content="R 语言期末复习与刷题网站：知识库、5 套期末卷、课堂练习、错题本、29 天复习计划">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="R 冲刺">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>R 语言期末冲刺 · 复习与刷题</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+try {
+  var _t = JSON.parse(localStorage.getItem('rr.theme'));
+  if (!_t) _t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', _t);
+} catch (e) {}
+</script>
+</head>
+<body data-page="home">
+<div id="app-header"></div>
+
+<main class="container">
+  <!-- Hero -->
+  <section class="hero">
+    <span class="hero-kicker">2026 秋季学期 · R 程序设计语言</span>
+    <h1>把 R 从零学到能上考场</h1>
+    <p class="lead">知识库 + 5 套期末卷 + 课堂练习 + 错题本，按 29 天计划推进。今天开始，每天 1.5 小时，30 号下午稳稳拿分。</p>
+    <div class="countdown" id="countdown">
+      <div class="cd-box"><b id="cd-d">--</b><span>天</span></div>
+      <div class="cd-box"><b id="cd-h">--</b><span>小时</span></div>
+      <div class="cd-box"><b id="cd-m">--</b><span>分钟</span></div>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-white" href="quiz.html">✍️ 开始刷题</a>
+      <a class="btn btn-ghost" href="knowledge.html">📚 打开知识库</a>
+      <a class="btn btn-ghost" href="plan.html">🗓️ 查看复习计划</a>
+    </div>
+    <div class="exam-line">
+      <span>⏰ 12 月 30 日（周三）下午 · 1.5 小时</span>
+      <span>📝 选择 30 + 填空 30 + 简答 20 + 编程 20 = 100 分</span>
+    </div>
+  </section>
+
+  <!-- 数据概览 -->
+  <div class="grid grid-4" id="stats"></div>
+
+  <!-- 今日计划 -->
+  <section class="section-block" id="today">
+    <div class="section-title">
+      <h2>📌 今日复习任务</h2>
+      <a class="btn btn-sm btn-soft" href="plan.html">完整 29 天计划 →</a>
+    </div>
+    <div class="card today-card" id="today-card"></div>
+  </section>
+
+  <!-- 章节 -->
+  <section class="section-block">
+    <div class="section-title">
+      <h2>📚 按章节复习</h2>
+      <span class="sub">点击进入知识库；每章底部有速查表和自测清单</span>
+    </div>
+    <div class="chapter-grid" id="chapter-grid"></div>
+  </section>
+
+  <!-- 全真模拟 -->
+  <section class="section-block">
+    <div class="section-title">
+      <h2>🎯 5 套全真模拟卷</h2>
+      <span class="sub">90 分钟限时，选择填空自动判分，简答编程自评</span>
+    </div>
+    <div class="grid grid-3" id="paper-grid"></div>
+  </section>
+
+  <!-- 考试信息 -->
+  <section class="section-block">
+    <div class="section-title"><h2>📋 考试信息与范围</h2></div>
+    <div class="grid grid-2">
+      <div class="card card-pad">
+        <h3 style="font-size:16px;margin-bottom:12px">题型与分值</h3>
+        <table class="kb-table" style="display:table;white-space:normal">
+          <thead><tr><th>题型</th><th>数量</th><th>分值</th><th>作答要点</th></tr></thead>
+          <tbody>
+            <tr><td>选择题</td><td>10</td><td>30</td><td>先排除明显错项；注意“默认参数”陷阱</td></tr>
+            <tr><td>填空题</td><td>10</td><td>30</td><td>写 R 表达式，注意大小写与反斜杠</td></tr>
+            <tr><td>简答题</td><td>2</td><td>20</td><td>5 分题写输出+区别；15 分题分三小问</td></tr>
+            <tr><td>程序设计</td><td>1</td><td>20</td><td>先框架、再函数、最后补全代码</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card card-pad">
+        <h3 style="font-size:16px;margin-bottom:12px">考试范围</h3>
+        <ul style="margin:0;padding-left:20px;line-height:1.9;color:var(--ink-2);font-size:14px">
+          <li><b>考：</b>第 1–5 章全部核心内容（向量、矩阵、数据框、列表、日期、函数、分支、循环、apply、读写、重编码、cut、字符串、正则）</li>
+          <li><b>不考：</b>数组（array）、数据重塑（reshape / melt / dcast / tidyr）、<code>car::recode()</code>、eigen/svd、时间序列 ts、爬虫与管道</li>
+          <li><b>注意：</b>「重编码」本身是重点，逻辑值累加、<code>ifelse</code>、<code>cut</code>、<code>%in%</code> 都要会</li>
+        </ul>
+        <div class="tip" style="margin-top:14px"><b>考场策略</b>先拿 60 分客观题（约 30 分钟），再写简答（25 分钟），最后攻编程（25 分钟），留 10 分钟检查。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+<div id="bottom-nav"></div>
+
+<script src="data/questions-exam.js"></script>
+<script src="data/questions-extra.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/plan-data.js"></script>
+<script src="assets/plan-core.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>

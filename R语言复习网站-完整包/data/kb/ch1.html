@@ -1,0 +1,219 @@
+<section class="chapter" id="ch1" data-chapter="1">
+  <header class="chapter-head">
+    <div class="chapter-kicker">第 1 章 · 基础</div>
+    <h2>R 语言介绍</h2>
+    <p class="chapter-lead">本章是「送分题」集中区：按试卷结构（选择 10×3 分、填空 10×3 分、简答 5+15 分、编程 20 分），5 套卷里第 1 章稳定贡献 2 道选择 + 1～2 道填空，约 9～12 分；简答和编程题不会单独考它，但每一段代码都从本章的赋值写起。考的全是赋值、整除取余、逻辑值、路径写法和包装载这类一句话知识点，目标是把这些小分 10 分钟内全部拿满。</p>
+    <div class="chapter-meta">
+      <span class="meta-pill">预计 90 分钟</span>
+      <span class="meta-pill">考点：赋值、整除取余、逻辑值、路径、包的安装与加载</span>
+    </div>
+  </header>
+
+  <div class="kb-section" id="ch1-1" data-sec="ch1-1">
+    <h3>1.1 R 是什么：先装什么、从哪装</h3>
+    <p>R 是一门<strong>自由、免费、开源</strong>的数据分析／统计计算语言，同时也是一个运行环境。它的前身是贝尔实验室 20 世纪 70 年代的 S 语言，1995 年由奥克兰大学的 Ross Ihaka 和 Robert Gentleman 开发。选择／填空若问「R 的前身是谁」「R 是否免费」「R 主要用来做什么」，答案都在这一句里。</p>
+    <p>装 R 要去 <strong>CRAN</strong>（The Comprehensive R Archive Network，综合性 R 软件档案网络），它是 R 的官方仓库，有 2 万多个扩展包，也提供 Windows／macOS／Linux 安装程序。国内直连主站慢，就用<strong>镜像</strong>：清华、中科大等高校把 CRAN 完整复制一份放在国内服务器上，下载更快、更稳定。</p>
+    <p><strong>RStudio</strong> 是 R 的 IDE（集成开发环境），只是「外壳」，本身不带 R——<em>不装 R 就不能启动 RStudio</em>。平时在 RStudio 里新建<strong>脚本</strong>（.R 文件）写多行代码，再整段运行；控制台（Console）适合试一句算一句。</p>
+    <p>R 的主要功能可以记成四组：<strong>数据处理、统计分析、仿真模拟、科学运算与图形处理</strong>；应用领域很广，统计、计量经济、生物、教育、心理学都会用。考「下列关于 R 的说法正确的是」时，凡是「R 是免费开源的统计计算语言、有强大社区和帮助系统」都是对的，「R 是编译型语言」「R 只能做画图」这类是错的。</p>
+    <p>装好之后的第一个命令就是在控制台里当计算器用：</p>
+    <pre class="code"><code>1 + 1
+3 * 4 + 1</code></pre>
+    <div class="out">输出：[1] 2；[1] 13</div>
+    <div class="tip"><b>记忆口诀</b> R 是发动机，RStudio 是驾驶室：没有发动机，驾驶室动不了。</div>
+    <div class="warn"><b>易错点</b> 只装 RStudio 不装 R 会提示找不到 R；顺序必须是「先装 R，再装 RStudio」。另外控制台里敲的东西关掉就没了，作业代码一定写进脚本保存。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-2" data-sec="ch1-2">
+    <h3>1.2 赋值与对象命名</h3>
+    <p>R 里<strong>所有东西都是对象</strong>（向量、列表、函数、环境等），变量就是给对象起的名字，赋值就是「把右边的值放进左边的名字里」。三种赋值号都要认识：</p>
+    <ul>
+      <li><code>&lt;-</code>：把右边的值赋给左边，最推荐、最常用；</li>
+      <li><code>=</code>：也能赋值，但和判等容易混，正式代码建议用 <code>&lt;-</code>；</li>
+      <li><code>-&gt;</code>：反向，把左边的值赋给右边，<code>5 -&gt; z</code> 等于 <code>z &lt;- 5</code>。</li>
+    </ul>
+    <pre class="code"><code>x &lt;- 10      # 箭头：右边给左边
+y = 3        # 等号：也能赋值
+5 -&gt; z       # 反向箭头：左边给右边
+x; y; z</code></pre>
+    <div class="out">输出：[1] 10；[1] 3；[1] 5</div>
+    <p>变量命名有硬规则，考试常拿错名字当选项：只能用<strong>英文字母、数字、下划线 <code>_</code>、点号 <code>.</code></strong>；不能有 <code>-</code> 或空格；不能以数字开头；以点开头时后面也不能紧跟数字（<code>.2fz</code> 是错的）；<strong>区分大小写</strong>，<code>x</code> 和 <code>X</code> 是两个变量。</p>
+    <p>当前环境里有哪些对象，用 <code>ls()</code> 看；要删就用 <code>rm()</code>：</p>
+    <pre class="code"><code>ls()          # 列出环境里的对象
+rm(y)         # 删除对象 y
+ls()
+rm(list = ls())   # 一键清空环境</code></pre>
+    <div class="out">输出：[1] "x" "y" "z"；删除 y 后再 ls() 得到 [1] "x" "z"</div>
+    <div class="warn"><b>易错点</b> 判等用两个等号：<code>x == 3</code> 是「x 等于 3 吗」，<code>x = 3</code> 是「把 3 赋给 x」。试卷里「下列语句能正确把数值 3 赋给 x 的是」选项常把 <code>3 = x</code>、<code>x -&gt; 3</code>、<code>x == 3</code> 混进来，只有 <code>x &lt;- 3</code> 对。</div>
+    <div class="tip"><b>小技巧</b> RStudio 里按 <code>Alt</code> + <code>-</code> 会自动打出 <code>&lt;-</code>，比手敲两个键快。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-3" data-sec="ch1-3">
+    <h3>1.3 常见算术运算</h3>
+    <p>R 的算术运算和计算器一致：加 <code>+</code>、减 <code>-</code>、乘 <code>*</code>、除 <code>/</code>、幂 <code>^</code>；另外两个是 R 的特色，也是填空高频点：<strong>整除 <code>%/%</code></strong> 只留商的整数部分，<strong>取余 <code>%%</code></strong> 只留余数。</p>
+    <pre class="code"><code>10 + 3       # 13
+10 - 3       # 7
+10 * 3       # 30
+10 / 3       # 3.333333
+10 %/% 3     # 3   整除：只取整数商
+10 %% 3      # 1   取余
+10 ^ 3       # 1000</code></pre>
+    <div class="out">输出：13、7、30、3.333333、3、1、1000</div>
+    <p>组合数与阶乘用现成函数：<code>choose(n, k)</code> 求组合数，<code>factorial(n)</code> 求阶乘；排列数 = 先组合再乘全排列。</p>
+    <pre class="code"><code>choose(10, 3)                  # 120
+factorial(5)                   # 120
+choose(5, 2) * factorial(2)    # 20  排列数</code></pre>
+    <div class="out">输出：120、120、20</div>
+    <table class="kb-table">
+      <thead><tr><th>运算符</th><th>含义</th><th>例子</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td><code>+ - * /</code></td><td>四则运算</td><td><code>10 / 3</code></td><td>3.333333</td></tr>
+        <tr><td><code>^</code></td><td>幂</td><td><code>10 ^ 3</code></td><td>1000</td></tr>
+        <tr><td><code>%/%</code></td><td>整除（整数商）</td><td><code>10 %/% 3</code></td><td>3</td></tr>
+        <tr><td><code>%%</code></td><td>取余（余数）</td><td><code>10 %% 3</code></td><td>1</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><b>易错点</b> 三个「除法」别混：<code>10 / 3</code> 是小数商 3.333333，<code>10 %/% 3</code> 是整数商 3，<code>10 %% 3</code> 是余数 1。填空题经常三个一起考。</div>
+    <div class="warn"><b>易错点</b> 优先级：<code>^</code> 高于 <code>* /</code>，<code>* /</code> 高于 <code>+ -</code>；负号别乱放，<code>-3^2</code> 等于 <code>-(3^2)</code> 即 -9，想平方负数要写 <code>(-3)^2</code> 才得 9。</div>
+    <div class="tip"><b>记忆口诀</b> 整除取余是一对：「先整除得商 3，再 10 - 3*3 得余 1」。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-4" data-sec="ch1-4">
+    <h3>1.4 比较运算与逻辑判断</h3>
+    <p>比较运算得到<strong>逻辑值</strong> <code>TRUE</code>／<code>FALSE</code>：等于 <code>==</code>、不等于 <code>!=</code>、大于 <code>&gt;</code>、小于 <code>&lt;</code>、大于等于 <code>&gt;=</code>、小于等于 <code>&lt;=</code>。逻辑运算三个：且 <code>&amp;</code>、或 <code>|</code>、非 <code>!</code>。</p>
+    <pre class="code"><code>10 &gt; 3              # TRUE
+10 == 3             # FALSE
+10 != 3             # TRUE
+10 &gt;= 10            # TRUE
+(10 &gt; 3) &amp; (10 != 3)         # TRUE   且
+(10 &lt; 3) | (10 == 10)        # TRUE   或
+!(10 &gt; 3)                    # FALSE  非</code></pre>
+    <div class="out">输出：TRUE、FALSE、TRUE、TRUE、TRUE、TRUE、FALSE</div>
+    <p>关键一点：<strong>TRUE 就是 1，FALSE 就是 0</strong>，逻辑值可以直接参与算术，这是第 5 章「逻辑重编码」的基础，也是选择题的常客。</p>
+    <pre class="code"><code>TRUE + TRUE                  # 2
+c(TRUE, FALSE) + 1           # 2 1
+(8 %% 3 == 2) + (4 &gt; 9)      # 1</code></pre>
+    <div class="out">输出：2；2 1；1（前一个条件为真记 1，后一个为假记 0，1 + 0 = 1）</div>
+    <table class="kb-table">
+      <thead><tr><th>符号</th><th>含义</th><th>符号</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td><code>==</code></td><td>判断是否相等</td><td><code>&amp;</code></td><td>且（两个都真才真）</td></tr>
+        <tr><td><code>!=</code></td><td>判断是否不等</td><td><code>|</code></td><td>或（有一个真就真）</td></tr>
+        <tr><td><code>&gt; &lt; &gt;= &lt;=</code></td><td>大小比较</td><td><code>!</code></td><td>非（真假颠倒）</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><b>易错点</b> 判断相等必须写两个等号 <code>==</code>；单个 <code>=</code> 是赋值。写 <code>if (x = 3)</code> 会直接报错。</div>
+    <div class="warn"><b>易错点</b> 全部符号必须是英文半角，写全角 <code>＝</code>、<code>＞</code>、<code>（</code> 会报 <code>unexpected input</code>，这是上机最常踩的坑。</div>
+    <div class="tip"><b>技巧</b> <code>&amp;</code> 和 <code>|</code> 是逐元素运算：<code>c(TRUE, FALSE) &amp; c(TRUE, TRUE)</code> 得 <code>TRUE FALSE</code>，而不是一个总结果；判断整段是否「全为真」要用 <code>all()</code>。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-5" data-sec="ch1-5">
+    <h3>1.5 分行写作与工作路径</h3>
+    <p>R 没有语句结束符（不像 C 用分号收尾），所以有两种排版需求：<strong>一行写多个表达式</strong>用英文分号 <code>;</code> 隔开；<strong>一个表达式写多行</strong>时，要断在「逗号或 <code>+ - * /</code> 这些运算符之后」，R 才知道「话没说完，下一行接着算」。</p>
+    <pre class="code"><code>x &lt;- 3; y &lt;- 2.5; z &lt;- 3.5    # 一行多个表达式，用 ; 分隔
+total &lt;- 5 + 8 +
+  9 + 10                      # 断在 + 之后，R 会接着算
+total</code></pre>
+    <div class="out">输出：[1] 32</div>
+    <p>工作路径就是 R 的「默认文件夹」：读文件、写文件默认都从这里找。查看用 <code>getwd()</code>，设置用 <code>setwd()</code>，路径<strong>必须加引号</strong>，反斜杠要么写成正斜杠，要么写两次。</p>
+    <pre class="code"><code>getwd()               # 查看当前工作目录
+setwd("D:/rcode")     # 设置工作目录
+getwd()
+setwd("D:\\rcode")    # 等价写法：反斜杠写两次</code></pre>
+    <div class="out">输出：[1] "C:/Users/Lenovo/Documents"；设置后 [1] "D:/rcode"（每台机器路径不同，看自己的）</div>
+    <div class="warn"><b>易错点</b> <code>setwd("D:\rcode")</code> 是错的：R 里 <code>\r</code> 会被当成回车符，路径变成 <code>D:code</code>。正确写法只有两种：<code>"D:/rcode"</code> 或 <code>"D:\\rcode"</code>。</div>
+    <div class="warn"><b>易错点</b> 断行位置：不要断在变量名、数字或赋值号左边。断在 <code>+</code> 之后可以，断在 <code>5</code> 与 <code>+ 3</code> 之间就会被当成两条语句。</div>
+    <div class="tip"><b>技巧</b> 第 4 章 <code>read.csv("d.csv")</code> 报「找不到文件」，九成是工作路径不对，先 <code>getwd()</code> 看一眼。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-6" data-sec="ch1-6">
+    <h3>1.6 帮助系统：不会就查</h3>
+    <p>写作业、上机时不会就查帮助，但你要知道查哪个：<code>help(函数名)</code> 与 <code>?函数名</code> 等价，打开某个函数的帮助页；<code>??关键词</code> 是<strong>搜索</strong>，把帮助里含这个词的都列出来；<code>apropos("片段")</code> 列出名字里含该片段的函数；<code>demo()</code> 看演示，<code>example(函数名)</code> 直接跑范例。笔试不让查，但选择／填空会考这些函数各管什么。</p>
+    <pre class="code"><code>help(sin)          # 等价于 ?sin
+?plot              # 查 plot 的帮助
+??log              # 搜索：所有和 log 有关的帮助
+apropos("norm")    # 名字里含 norm 的函数
+example(glm)       # 运行 glm 的范例代码
+demo(graphics)     # 图形演示
+?car::Anova        # 查 car 包里的 Anova 函数</code></pre>
+    <div class="out">apropos("norm") 输出：[1] "dlnorm" "dnorm" "plnorm" "pnorm" "qlnorm" "qnorm" "qqnorm" "rlnorm" "rnorm"</div>
+    <p>d／p／q／r 是同一分布的四件套，考试用 <code>rnorm</code> 举例最多：</p>
+    <table class="kb-table">
+      <thead><tr><th>前缀</th><th>英文</th><th>作用</th><th>例子</th></tr></thead>
+      <tbody>
+        <tr><td><code>d</code></td><td>density</td><td>密度：给定取值，返回密度高度</td><td><code>dnorm(170, mean = 170, sd = 6)</code> 得 0.0665</td></tr>
+        <tr><td><code>p</code></td><td>probability</td><td>累积概率：P(X ≤ x)</td><td><code>pnorm(170, mean = 170, sd = 6)</code> 得 0.5</td></tr>
+        <tr><td><code>q</code></td><td>quantile</td><td>分位数：给定概率，返回分位点</td><td><code>qnorm(0.975, mean = 170, sd = 6)</code> 得 181.76</td></tr>
+        <tr><td><code>r</code></td><td>random</td><td>随机：给定个数，抽随机样本</td><td><code>rnorm(5, mean = 170, sd = 6)</code> 得 5 个随机数</td></tr>
+      </tbody>
+    </table>
+    <p><code>rnorm</code> 三个参数：<code>n</code> 生成个数（必填）、<code>mean</code> 均值（默认 0）、<code>sd</code> 标准差（默认 1）。随机数想每次一样，先写 <code>set.seed(2026)</code> 固定随机种子。</p>
+    <pre class="code"><code>set.seed(2026)                    # 固定种子，结果可复现
+z &lt;- rnorm(100, mean = 170, sd = 6)
+mean(z); sd(z)                    # 样本均值、样本标准差
+hist(z)                           # 画直方图</code></pre>
+    <div class="out">输出：mean(z) 与 sd(z) 各一个数，应当接近 170 与 6（会有抽样误差）；hist(z) 弹出直方图</div>
+    <div class="warn"><b>易错点</b> <code>sd</code> 是标准差，不是方差。想给方差 36 的正态分布，要写 <code>sd = 6</code>，不是 <code>sd = 36</code>。</div>
+    <div class="warn"><b>易错点</b> <code>?</code> 查一个确定函数，<code>??</code> 是模糊搜索；<code>??rnorm</code> 帮你找到函数，但看不到参数详情。</div>
+    <div class="tip"><b>记忆口诀</b> d 密度、p 概率、q 分位、r 随机，四个前缀按字母排就是一套完整分布工具。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-7" data-sec="ch1-7">
+    <h3>1.7 R 包：安装 ≠ 加载</h3>
+    <p>包（package）是别人写好的函数集合。R 自带 base、stats 等基础包，扩展包要自己装：<strong>装是装到本机磁盘，加载是把包调进当前会话</strong>，两件事完全不同。查看本机有哪些可用包用 <code>.packages(all.available = TRUE)</code>。</p>
+    <pre class="code"><code>.packages(all.available = TRUE)   # 查看所有可用包（输出很长）
+install.packages("ncvreg")        # 安装：只需做一次，要联网
+library("ncvreg")                 # 加载：每次开 R 都要重新执行
+require("ncvreg")                 # 作用和 library() 相同</code></pre>
+    <div class="out">输出：.packages 返回一长串包名字符向量，如 "base"、"boot"、"car"；install.packages 从 CRAN 下载并安装；library 加载成功时无输出</div>
+    <div class="warn"><b>易错点</b> 函数名有 s：是 <code>install.packages</code>（packages 复数），写成 <code>install.package</code> 会直接报「没有这个函数」。这是 5 套卷里出现过的原题。</div>
+    <div class="warn"><b>易错点</b> 一个包还没装，直接 <code>library("pkg")</code> 一定报错，正确顺序是「先 install.packages 装，再 library 加载」；反过来装完不加载，函数照样用不了。</div>
+    <div class="tip"><b>记忆口诀</b> 「装一次，加载每次」；再配一句「install 装机器，library 装会话」。</div>
+  </div>
+
+  <div class="kb-section" id="ch1-8" data-sec="ch1-8">
+    <h3>本章速查表</h3>
+    <table class="kb-table">
+      <thead><tr><th>写法</th><th>作用</th><th>结果／说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>x &lt;- 3</code></td><td>赋值（推荐）</td><td>x 变成 3</td></tr>
+        <tr><td><code>3 -&gt; x</code></td><td>反向赋值</td><td>x 变成 3</td></tr>
+        <tr><td><code>x == 3</code></td><td>判断是否相等</td><td>TRUE 或 FALSE</td></tr>
+        <tr><td><code>10 %/% 3</code></td><td>整除</td><td>3</td></tr>
+        <tr><td><code>10 %% 3</code></td><td>取余</td><td>1</td></tr>
+        <tr><td><code>10 / 3</code></td><td>普通除法</td><td>3.333333</td></tr>
+        <tr><td><code>10 ^ 3</code></td><td>幂</td><td>1000</td></tr>
+        <tr><td><code>choose(10, 3)</code></td><td>组合数 C(10,3)</td><td>120</td></tr>
+        <tr><td><code>factorial(5)</code></td><td>阶乘</td><td>120</td></tr>
+        <tr><td><code>(8 %% 3 == 2) + (4 &gt; 9)</code></td><td>逻辑值当数字算</td><td>1（TRUE 记 1，FALSE 记 0）</td></tr>
+        <tr><td><code>c(TRUE, FALSE) + 1</code></td><td>逻辑向量加 1</td><td>2 1</td></tr>
+        <tr><td><code>getwd()</code></td><td>查看当前工作目录</td><td>一个路径字符串</td></tr>
+        <tr><td><code>setwd("D:/rcode")</code></td><td>设置工作目录</td><td>路径要引号，反斜杠写两次</td></tr>
+        <tr><td><code>ls()</code> / <code>rm(y)</code></td><td>列出对象／删除对象</td><td><code>rm(list = ls())</code> 清空</td></tr>
+        <tr><td><code>help(sin)</code>、<code>?plot</code></td><td>查某个函数</td><td>打开帮助页</td></tr>
+        <tr><td><code>??log</code></td><td>搜索帮助</td><td>列出所有相关条目</td></tr>
+        <tr><td><code>apropos("norm")</code></td><td>按名字片段找函数</td><td>dnorm、pnorm、qnorm、rnorm 等</td></tr>
+        <tr><td><code>install.packages("pkg")</code></td><td>安装包（一次）</td><td>要联网，注意 packages 的 s</td></tr>
+        <tr><td><code>library("pkg")</code></td><td>加载包（每次）</td><td>不加载则函数不可用</td></tr>
+        <tr><td><code>.packages(all.available = TRUE)</code></td><td>查看可用包</td><td>长字符串向量</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="kb-section" id="ch1-9" data-sec="ch1-9">
+    <h3>自测清单</h3>
+    <p>逐条打勾，能全部说清就可以进第 2 章。</p>
+    <ul>
+      <li>我能说出 R 的前身、创始人，以及 CRAN、镜像、RStudio 分别是什么。</li>
+      <li>我能解释「必须先装 R 才能用 RStudio」。我知道 <code>&lt;-</code>、<code>=</code>、<code>-&gt;</code> 三种赋值号的写法与区别。</li>
+      <li>我能默写 <code>10 %/% 3</code>、<code>10 %% 3</code>、<code>10 / 3</code>、<code>10 ^ 3</code> 四个结果（3、1、3.333333、1000）。</li>
+      <li>我知道 <code>choose(10, 3)</code> 是组合数、<code>factorial(5)</code> 是阶乘，结果都是 120。</li>
+      <li>我能判断 <code>10 &gt; 3</code>、<code>10 == 3</code>、<code>!(10 &gt; 3)</code>、<code>(8 %% 3 == 2) + (4 &gt; 9)</code> 的结果。</li>
+      <li>我知道 TRUE 当 1、FALSE 当 0，能算出 <code>c(TRUE, FALSE) + 1</code> 得 2 1。</li>
+      <li>我能写出把多个表达式放一行、把一个长表达式分多行的正确写法。</li>
+      <li>我能用 <code>getwd()</code>／<code>setwd()</code> 操作路径，并说出 <code>"D:\\rcode"</code> 为什么要写两个反斜杠。</li>
+      <li>我能用 <code>?</code>、<code>??</code>、<code>apropos()</code> 找到需要的函数，知道 <code>rnorm</code> 的 n／mean／sd 三个参数。</li>
+      <li>我能说清 <code>install.packages()</code> 与 <code>library()</code> 的分工，并指出题目里少了 s、漏了加载的错误。</li>
+    </ul>
+    <div class="tip"><b>一句话总结</b> 第 1 章全是「记了就会、混了就错」的小点：赋值与判等、整除与取余、逻辑值当数字、路径的引号与斜杠、装包与加载。</div>
+  </div>
+</section>
